@@ -1,0 +1,2 @@
+source_name,source_url,indicator,commune,zone_code,year,value,unit,notes
+"ARTCI (exemple FICTIF a remplacer)","https://www.artci.ci/","Taux de penetration mobile (EXEMPLE)",Cocody,,2024,0,pourcent,"Ligne d exemple : supprimer ou remplacer par une valeur publiee avec sa source"

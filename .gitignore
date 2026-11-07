@@ -1,0 +1,17 @@
+.env
+.venv/
+__pycache__/
+*.dump
+*.backup
+*.sql.gz
+*.pgdump
+data/raw/orange*/
+data/raw/orange_aggregated.csv
+data/rejected/*.csv
+data/processed/*.json
+*.log
+data/raw/worldpop/
+data/raw/overture/
+data/raw/gtfs/
+data/raw/d4d/
+data/raw/opencellid/

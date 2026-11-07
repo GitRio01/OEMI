@@ -1,0 +1,1 @@
+Dossier réservé aux exports Talend (.item/.properties) une fois les jobs construits. Utiliser la connexion PostgreSQL et le pilote JDBC PostgreSQL ; PostGIS doit être activé dans la base. Voir docs/TALEND_JOB_SPEC.md.
