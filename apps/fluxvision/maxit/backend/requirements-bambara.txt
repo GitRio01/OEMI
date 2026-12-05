@@ -1,0 +1,14 @@
+# Bambara en local (en plus de requirements.txt) — Python 3.10 à 3.12 conseillé
+#   pip install -r requirements-bambara.txt
+# Sur PC avec carte NVIDIA, installer d'abord PyTorch CUDA (https://pytorch.org/get-started/locally/)
+torch>=2.3
+transformers>=4.44
+sentencepiece>=0.2
+accelerate>=0.30
+scipy>=1.11
+numpy>=1.26
+huggingface_hub>=0.23
+imageio-ffmpeg>=0.5          # ffmpeg embarqué : convertit les notes vocales du téléphone en WAV 16 kHz
+# Reconnaissance vocale RobotsMali (NeMo). Le modèle a été créé avec NeMo 2.5 : les versions 2.7+ peuvent échouer.
+nemo_toolkit[asr]>=2.5,<2.7
+# Option voix MALIBA-AI (GPU conseillé) : pip install maliba_ai

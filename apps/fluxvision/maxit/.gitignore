@@ -1,0 +1,7 @@
+
+# Backend du conseiller IA
+backend/.env
+backend/audio_temp/
+__pycache__/
+.pytest_cache/
+backend/modeles_locaux/

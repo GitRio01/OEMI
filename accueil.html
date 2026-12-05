@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OEMI — Orange EcoMobility Intelligence</title>
+<style>
+:root{--orange:#FF7900;--bg:#F4F3F0;--ink:#16181D;--muted:#6B717C}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 16px}
+.logo{background:#000;color:var(--orange);font-weight:800;padding:8px 12px;border-radius:6px;letter-spacing:1px}
+h1{font-size:26px;margin:16px 0 4px}p.sub{color:var(--muted);margin:0 0 28px;text-align:center}
+.cards{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));width:100%;max-width:760px}
+a.card{display:block;background:#fff;border:1px solid #E3E1DC;border-radius:12px;padding:22px;text-decoration:none;color:inherit;transition:.15s}
+a.card:hover{border-color:var(--orange);transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0,.08)}
+a.card b{display:block;font-size:18px;margin-bottom:6px}a.card span{color:var(--muted);font-size:14px;line-height:1.45}
+a.card i{display:inline-block;margin-top:14px;color:var(--orange);font-style:normal;font-weight:600;font-size:14px}
+small{margin-top:28px;color:var(--muted);text-align:center}
+</style>
+</head>
+<body>
+<div class="logo">OEMI</div>
+<h1>Orange EcoMobility Intelligence</h1>
+<p class="sub">Choisissez une application. Les deux lisent la même base, en lecture seule.</p>
+<div class="cards">
+  <a class="card" href="fluxvision/"><b>⬢ Flux Vision</b><span>Fréquentation par hexagone H3, prévisions et anomalies, économie locale, territoires et villages, scénario métro, restitution Max it.</span><i>Ouvrir →</i></a>
+  <a class="card" href="liquidity/"><b>◈ Liquidité Orange Money</b><span>Points de vente, indice de tension de liquidité (ITL), indice de pression de service (IPS), rééquilibrage, zones sous-desservies.</span><i>Ouvrir →</i></a>
+</div>
+<small>Orange Think Tank Challenge 2026 · données synthétiques</small>
+</body>
+</html>

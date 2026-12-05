@@ -1,0 +1,249 @@
+{
+ "source": "Flux Vision Adapté — données SYNTHÉTIQUES (MVP)",
+ "periode": [
+  "2025-11-01",
+  "2026-10-31"
+ ],
+ "communes": {
+  "Abobo": {
+   "presence_moyenne_jour": 1159615,
+   "profils_pct": {
+    "residents": 73.1,
+    "navetteurs": 21.2,
+    "visiteurs": 5.1,
+    "transfrontaliers": 0.6
+   },
+   "indice_jour_semaine": {
+    "lundi": 98,
+    "mardi": 97,
+    "mercredi": 101,
+    "jeudi": 96,
+    "vendredi": 97,
+    "samedi": 105,
+    "dimanche": 107
+   },
+   "indice_retraits_fin_de_mois": 131,
+   "iae_dernier": 125.3,
+   "iae_evolution_12_mois_pct": 25.7,
+   "paiements_marchands_pour_1000": 7.24,
+   "volume_om_fcfa_par_personne": 355,
+   "nb_hexagones": 99
+  },
+  "Adjamé": {
+   "presence_moyenne_jour": 554894,
+   "profils_pct": {
+    "residents": 44.4,
+    "navetteurs": 42.9,
+    "visiteurs": 10.8,
+    "transfrontaliers": 1.9
+   },
+   "indice_jour_semaine": {
+    "lundi": 105,
+    "mardi": 113,
+    "mercredi": 104,
+    "jeudi": 102,
+    "vendredi": 103,
+    "samedi": 90,
+    "dimanche": 83
+   },
+   "indice_retraits_fin_de_mois": 131,
+   "iae_dernier": 113.7,
+   "iae_evolution_12_mois_pct": 14.2,
+   "paiements_marchands_pour_1000": 7.88,
+   "volume_om_fcfa_par_personne": 310,
+   "nb_hexagones": 48
+  },
+  "Attécoubé": {
+   "presence_moyenne_jour": 298691,
+   "profils_pct": {
+    "residents": 70.0,
+    "navetteurs": 24.4,
+    "visiteurs": 5.5,
+    "transfrontaliers": 0.1
+   },
+   "indice_jour_semaine": {
+    "lundi": 99,
+    "mardi": 98,
+    "mercredi": 101,
+    "jeudi": 97,
+    "vendredi": 98,
+    "samedi": 103,
+    "dimanche": 104
+   },
+   "indice_retraits_fin_de_mois": 130,
+   "iae_dernier": 117.9,
+   "iae_evolution_12_mois_pct": 17.4,
+   "paiements_marchands_pour_1000": 6.47,
+   "volume_om_fcfa_par_personne": 317,
+   "nb_hexagones": 40
+  },
+  "Cocody": {
+   "presence_moyenne_jour": 708352,
+   "profils_pct": {
+    "residents": 67.2,
+    "navetteurs": 26.5,
+    "visiteurs": 6.1,
+    "transfrontaliers": 0.1
+   },
+   "indice_jour_semaine": {
+    "lundi": 99,
+    "mardi": 98,
+    "mercredi": 97,
+    "jeudi": 97,
+    "vendredi": 100,
+    "samedi": 102,
+    "dimanche": 106
+   },
+   "indice_retraits_fin_de_mois": 130,
+   "iae_dernier": 108.2,
+   "iae_evolution_12_mois_pct": 6.9,
+   "paiements_marchands_pour_1000": 4.63,
+   "volume_om_fcfa_par_personne": 276,
+   "nb_hexagones": 77
+  },
+  "Koumassi": {
+   "presence_moyenne_jour": 413717,
+   "profils_pct": {
+    "residents": 65.3,
+    "navetteurs": 28.5,
+    "visiteurs": 6.2,
+    "transfrontaliers": 0.0
+   },
+   "indice_jour_semaine": {
+    "lundi": 101,
+    "mardi": 100,
+    "mercredi": 100,
+    "jeudi": 100,
+    "vendredi": 100,
+    "samedi": 99,
+    "dimanche": 100
+   },
+   "indice_retraits_fin_de_mois": 129,
+   "iae_dernier": 115.4,
+   "iae_evolution_12_mois_pct": 14.7,
+   "paiements_marchands_pour_1000": 5.02,
+   "volume_om_fcfa_par_personne": 310,
+   "nb_hexagones": 69
+  },
+  "Marcory": {
+   "presence_moyenne_jour": 262600,
+   "profils_pct": {
+    "residents": 63.7,
+    "navetteurs": 29.7,
+    "visiteurs": 6.6,
+    "transfrontaliers": 0.0
+   },
+   "indice_jour_semaine": {
+    "lundi": 101,
+    "mardi": 100,
+    "mercredi": 99,
+    "jeudi": 99,
+    "vendredi": 99,
+    "samedi": 100,
+    "dimanche": 102
+   },
+   "indice_retraits_fin_de_mois": 129,
+   "iae_dernier": 111.6,
+   "iae_evolution_12_mois_pct": 10.7,
+   "paiements_marchands_pour_1000": 5.19,
+   "volume_om_fcfa_par_personne": 295,
+   "nb_hexagones": 46
+  },
+  "Plateau": {
+   "presence_moyenne_jour": 170433,
+   "profils_pct": {
+    "residents": 5.6,
+    "navetteurs": 77.1,
+    "visiteurs": 17.3,
+    "transfrontaliers": 0.1
+   },
+   "indice_jour_semaine": {
+    "lundi": 125,
+    "mardi": 121,
+    "mercredi": 121,
+    "jeudi": 118,
+    "vendredi": 118,
+    "samedi": 62,
+    "dimanche": 35
+   },
+   "indice_retraits_fin_de_mois": 126,
+   "iae_dernier": 109.6,
+   "iae_evolution_12_mois_pct": 10.6,
+   "paiements_marchands_pour_1000": 5.94,
+   "volume_om_fcfa_par_personne": 294,
+   "nb_hexagones": 33
+  },
+  "Port-Bouët": {
+   "presence_moyenne_jour": 522230,
+   "profils_pct": {
+    "residents": 73.1,
+    "navetteurs": 21.2,
+    "visiteurs": 4.6,
+    "transfrontaliers": 1.1
+   },
+   "indice_jour_semaine": {
+    "lundi": 97,
+    "mardi": 97,
+    "mercredi": 95,
+    "jeudi": 96,
+    "vendredi": 96,
+    "samedi": 107,
+    "dimanche": 111
+   },
+   "indice_retraits_fin_de_mois": 130,
+   "iae_dernier": 117.5,
+   "iae_evolution_12_mois_pct": 17.5,
+   "paiements_marchands_pour_1000": 5.5,
+   "volume_om_fcfa_par_personne": 333,
+   "nb_hexagones": 61
+  },
+  "Treichville": {
+   "presence_moyenne_jour": 284968,
+   "profils_pct": {
+    "residents": 22.5,
+    "navetteurs": 62.5,
+    "visiteurs": 15.0,
+    "transfrontaliers": 0.0
+   },
+   "indice_jour_semaine": {
+    "lundi": 113,
+    "mardi": 112,
+    "mercredi": 112,
+    "jeudi": 110,
+    "vendredi": 110,
+    "samedi": 82,
+    "dimanche": 61
+   },
+   "indice_retraits_fin_de_mois": 129,
+   "iae_dernier": 113.6,
+   "iae_evolution_12_mois_pct": 14.1,
+   "paiements_marchands_pour_1000": 7.79,
+   "volume_om_fcfa_par_personne": 313,
+   "nb_hexagones": 54
+  },
+  "Yopougon": {
+   "presence_moyenne_jour": 1296260,
+   "profils_pct": {
+    "residents": 78.8,
+    "navetteurs": 16.8,
+    "visiteurs": 4.0,
+    "transfrontaliers": 0.5
+   },
+   "indice_jour_semaine": {
+    "lundi": 96,
+    "mardi": 96,
+    "mercredi": 95,
+    "jeudi": 98,
+    "vendredi": 95,
+    "samedi": 107,
+    "dimanche": 113
+   },
+   "indice_retraits_fin_de_mois": 131,
+   "iae_dernier": 119.4,
+   "iae_evolution_12_mois_pct": 18.9,
+   "paiements_marchands_pour_1000": 5.66,
+   "volume_om_fcfa_par_personne": 327,
+   "nb_hexagones": 89
+  }
+ }
+}
