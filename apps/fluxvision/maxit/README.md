@@ -1,12 +1,12 @@
 # Conseiller IA commerçant : application mobile style Max it (prototype)
 
-Une personne qui veut lancer une activité dans une commune pilote (**Cocody, Marcory, Plateau**) discute avec **Konan**, un conseiller IA. Konan exécute le modèle prédictif et indique l'activité la plus adaptée, si le projet a de bonnes chances de marcher et pourquoi, ainsi que les jours forts et l'effet de fin de mois. La conversation se fait par écrit ou par **note vocale**, en **français**, en **bambara** (modèles exécutés en local sur le PC) ou en **baoulé**.
+Une personne qui veut lancer une activité dans une commune pilote (**Cocody, Marcory, Plateau**) discute avec **Akissi**, un conseiller IA. Akissi exécute le modèle prédictif et indique l'activité la plus adaptée, si le projet a de bonnes chances de marcher et pourquoi, ainsi que les jours forts et l'effet de fin de mois. La conversation se fait par écrit ou par **note vocale**, en **français**, en **bambara** (modèles exécutés en local sur le PC) ou en **baoulé**.
 
 ```
 app_mobile/
 ├── backend/                 API Python (FastAPI) : agent IA, modèle prédictif, chaîne vocale
 │   ├── main.py              routes /api/chat, /api/voix, /api/audio, /api/sante…
-│   ├── prompts/system_prompt.md   ← rôle, manière de répondre, limites de Konan (à modifier librement)
+│   ├── prompts/system_prompt.md   ← rôle, manière de répondre, limites de Akissi (à modifier librement)
 │   ├── agent/agent.py       boucle DeepSeek + appels d'outils (+ mode démo sans clé)
 │   ├── agent/outils.py      outils exposés à l'IA = appels au modèle prédictif
 │   ├── modele/interface.py  contrat du modèle prédictif
@@ -45,7 +45,7 @@ Version web pour une démonstration sur écran : `npx expo start --web`. Les not
 ## 3. L'IA : DeepSeek, system prompt et agent
 
 - **Modèle** : `DEEPSEEK_MODEL=deepseek-v4-flash` par défaut. Les noms `deepseek-chat` et `deepseek-reasoner` sont dépréciés depuis le 24/07/2026.
-- **System prompt** : `backend/prompts/system_prompt.md`. Il définit le rôle de Konan, son style (français simple, réponses courtes, verdict clair), le déroulé de la conversation (une question à la fois, appel du modèle dès que l'activité et la commune sont connues, alternatives si le verdict est mauvais), l'honnêteté obligatoire (aucune garantie, données simulées, concurrence non mesurée) et les interdits (pas de données personnelles, pas de conseil juridique ou bancaire précis, renvoi vers le CEPICI). En mode vocal, une consigne ajoutée automatiquement impose des réponses courtes, sans mise en forme.
+- **System prompt** : `backend/prompts/system_prompt.md`. Il définit le rôle de Akissi, son style (français simple, réponses courtes, verdict clair), le déroulé de la conversation (une question à la fois, appel du modèle dès que l'activité et la commune sont connues, alternatives si le verdict est mauvais), l'honnêteté obligatoire (aucune garantie, données simulées, concurrence non mesurée) et les interdits (pas de données personnelles, pas de conseil juridique ou bancaire précis, renvoi vers le CEPICI). En mode vocal, une consigne ajoutée automatiquement impose des réponses courtes, sans mise en forme.
 - **Agent** : DeepSeek reçoit 5 outils (`evaluer_activite`, `recommander_activites`, `prevoir_frequentation`, `profil_commune`, `lister_activites`). Il décide lui-même quand exécuter le modèle, jusqu'à 4 tours d'outils par message. Les résultats sont aussi renvoyés à l'application, qui les affiche en **cartes** (verdict avec score sur 100, classement, semaine à venir).
 
 ## 4. Brancher votre modèle prédictif

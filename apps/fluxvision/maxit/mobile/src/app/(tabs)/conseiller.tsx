@@ -149,7 +149,7 @@ export default function Conseiller() {
       <View style={s.barre}>
         <Image source={logo} style={s.logo} />
         <View style={{ flex: 1 }}>
-          <Text style={s.nom}>Konan · Conseiller IA</Text>
+          <Text style={s.nom}>Akissi · Conseiller IA</Text>
           <Text style={s.statut}>{attente ? 'en train de répondre…' : 'Commerce et activités · prototype'}</Text>
         </View>
         <Pressable onPress={() => e.maj({ reponseVocale: !e.reponseVocale })} hitSlop={8} accessibilityLabel="Réponses vocales">
@@ -184,7 +184,7 @@ export default function Conseiller() {
               <View style={s.accueilIcone}>
                 <Ionicons name="storefront" size={34} color={C.orange} />
               </View>
-              <Text style={s.accueilTitre}>Akwaba ! Je suis Konan.</Text>
+              <Text style={s.accueilTitre}>Akwaba ! Je suis Akissi.</Text>
               <Text style={s.accueilTxt}>
                 Dites-moi quelle activité vous voulez lancer et dans quelle commune ({COMMUNES.join(', ')}). Je vous dirai si elle a de bonnes
                 chances de marcher, et pourquoi. Vous pouvez écrire ou envoyer une note vocale.
@@ -203,7 +203,7 @@ export default function Conseiller() {
           {attente ? (
             <View style={[s.bulle, s.bulleIA, { flexDirection: 'row', gap: 8, alignItems: 'center' }]}>
               <ActivityIndicator color={C.orange} size="small" />
-              <Text style={s.texteIA}>Konan analyse votre projet…</Text>
+              <Text style={s.texteIA}>Akissi analyse votre projet…</Text>
             </View>
           ) : null}
         </ScrollView>

@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { ResponsiveContainer, ComposedChart, Line, Area, XAxis, YAxis, Tooltip, CartesianGrid, Legend, BarChart, Bar, Cell, LabelList } from "recharts";
 import { useApi, qs, fmt, fcfa, pct, day } from "../api.js";
-import { Card, Kpi, State, Select, Table, Synth, Slider, Chip, toCsv, itlColor } from "../ui.jsx";
+import { Card, Kpi, State, Select, Table, Synth, Slider, Chip, toCsv, itlColor, Icon } from "../ui.jsx";
 import Map from "../Map.jsx";
 
 const ORANGE = "#FF7900", BLUE = "#2E86C1", GREY = "#9AA0AA";
@@ -66,7 +66,7 @@ function Urbain() {
           </div>
           <div className="grid g-map">
             <Card title="Carte des tensions" sub="Couleur = ITL (clair → foncé) · taille = cash-out prévu · clic pour la fiche"><Map layers={layers} height={460} center={[5.345, -4.01]} zoom={11} onPick={(d) => setPid(d.point_id)} /></Card>
-            <Card title="Classement des points" sub="ITL décroissant" right={<button className="tab" onClick={() => toCsv(pts, `OEMI_urbain_${jour}_J${h}.csv`)}>⬇ Exporter (CSV)</button>}>
+            <Card title="Classement des points" sub="ITL décroissant" right={<button className="tab" onClick={() => toCsv(pts, `OEMI_urbain_${jour}_J${h}.csv`)}><Icon nom="telecharger" size={15} /> Exporter (CSV)</button>}>
               <Table rows={pts} max={80} onRow={(r) => setPid(r.point_id)} active={(r) => r.point_id === cur.point_id} cols={[
                 { k: "point_id", l: "Point" }, { k: "commune", l: "Commune" }, { k: "itl", l: "ITL", num: true, f: (v) => <span className="pill" style={{ background: itlColor(v), color: v >= 0.25 && v < 0.5 ? "#000" : "#fff" }}>{pct(v)}</span> },
                 { k: "prev_cash_out", l: "Cash-out prévu", num: true, f: fmt }, { k: "fonds_caisse_fcfa", l: "Fonds de caisse", num: true, f: fmt }, { k: "besoin_complement_fcfa", l: "Complément", num: true, f: fmt }]} />
@@ -172,7 +172,7 @@ function Rural() {
         {!cur.length && <div className="state">Aucune localité scorée dans cette sélection. Le module Liquidité ne suit que {fmt(new Set((all.data || []).map((r) => r.localite)).size)} localités rurales (simulées).</div>}
         <div className="grid g-map">
           <Card title="Carte du potentiel" sub="Couleur = IPS · taille = besoin de liquidité prévu"><Map layers={layers} height={460} center={[7.1, -6.3]} zoom={6} onPick={(d) => setLoc(d.localite)} /></Card>
-          <Card title={"Classement des localités — semaine du " + (wk ? wk.split("-").reverse().join("/") : "")} right={<button className="tab" onClick={() => toCsv(cur, `OEMI_rural_${wk}.csv`)}>⬇ Exporter (CSV)</button>}>
+          <Card title={"Classement des localités — semaine du " + (wk ? wk.split("-").reverse().join("/") : "")} right={<button className="tab" onClick={() => toCsv(cur, `OEMI_rural_${wk}.csv`)}><Icon nom="telecharger" size={15} /> Exporter (CSV)</button>}>
             <Table rows={cur} max={80} onRow={(r) => setLoc(r.localite)} active={(r) => r.localite === loc} cols={[{ k: "localite", l: "Localité" }, { k: "sp", l: "Sous-préf." }, { k: "filiere", l: "Filière" }, { k: "ips", l: "IPS", num: true, f: (v) => fmt(v, 0) },
               { k: "prev_besoin", l: "Besoin S+4", num: true, f: fmt }, { k: "prev_bas", l: "Bas (P10)", num: true, f: fmt }, { k: "prev_haut", l: "Haut (P90)", num: true, f: fmt },
               { k: "completude", l: "Complétude", num: true, f: (v) => (v == null ? "—" : pct(v)) }, { k: "priorite", l: "Priorité", num: true, f: (v) => fmt(v, 0) }]} />

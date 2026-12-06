@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { ResponsiveContainer, LineChart, Line, ComposedChart, Scatter, XAxis, YAxis, Tooltip, CartesianGrid, Legend, BarChart, Bar, Cell, ReferenceLine } from "recharts";
 import { useApi, qs, fmt, fcfa, pct, day } from "../api.js";
-import { Card, Kpi, State, Select, Table, Synth, Slider, Chip, toCsv } from "../ui.jsx";
+import { Card, Kpi, State, Select, Table, Synth, Slider, Chip, toCsv, Icon } from "../ui.jsx";
 import Map from "../Map.jsx";
 import MaxIt from "./MaxIt.jsx";
 import { EcoLocale, Collectivite, Validation } from "./Domaine4.jsx";
@@ -63,8 +63,8 @@ function Freq({ dates }) {
             <Kpi label="Alertes d'anomalie ce jour" value={fmt(k.alertes)} tone="ok" />
           </div>
           <div className="grid g-map">
-            <Card title={METRICS[metric][0]} sub="Hexagones H3 de ~0,74 km² ; plus foncé = valeur plus élevée"
-              right={<button className="tab" onClick={() => toCsv(hex, `fluxvision_${jour}.csv`)}>⬇ Exporter (CSV)</button>}>
+            <Card title={METRICS[metric][0]} sub="Zones hexagonales de ~0,74 km² ; plus foncé = valeur plus élevée"
+              right={<button className="tab" onClick={() => toCsv(hex, `fluxvision_${jour}.csv`)}><Icon nom="telecharger" size={15} /> Exporter (CSV)</button>}>
               <Map layers={layers} height={480} center={[5.35, -4.02]} zoom={11} />
             </Card>
             <Card title="Profils de présence par commune" sub="Résidents, navetteurs, visiteurs, transfrontaliers (roaming agrégé), en % des personnes présentes">
@@ -187,7 +187,7 @@ function Eco() {
         </ResponsiveContainer>
       </Card>
       <Card title={"Classement — " + day(last[0]?.mois)} sub="Moyennes journalières. IAE = 45 % volume OM + 35 % paiements marchands + 20 % fréquentation. Usage : mairies, coopératives, PME."
-        right={<button className="tab" onClick={() => toCsv(iae.data, "IAE_communes.csv")}>⬇ Exporter l'IAE (CSV)</button>}>
+        right={<button className="tab" onClick={() => toCsv(iae.data, "IAE_communes.csv")}><Icon nom="telecharger" size={15} /> Exporter l'IAE (CSV)</button>}>
         <Table rows={last} cols={[{ k: "commune", l: "Commune" }, { k: "iae", l: "IAE", num: true, f: (v) => fmt(v, 0) }, { k: "presence", l: "Fréquentation/j", num: true, f: fmt },
           { k: "paiements", l: "Paiements marchands/j", num: true, f: fmt }, { k: "paiements_pour_1000", l: "Paiements / 1 000 pers.", num: true, f: (v) => fmt(v, 1) }, { k: "volume", l: "Volume OM/j", num: true, f: fcfa }]} />
       </Card>
@@ -246,7 +246,7 @@ function Gouv() {
         <ul className="muted" style={{ lineHeight: 1.7 }}>
           <li><b>Côte d'Ivoire :</b> loi n° 2013-450, autorisation de l'ARTCI requise ; les données ne quittent pas le pays.</li>
           <li><b>Principe :</b> modèles centralisés, données hébergées localement dans chaque filiale.</li>
-          <li><b>Confidentialité :</b> grille H3 (~0,74 km²), seuil de 50 personnes appliqué côté serveur, aucune donnée individuelle ni trajectoire.</li>
+          <li><b>Confidentialité :</b> grille hexagonale (~0,74 km²), seuil de 50 personnes appliqué côté serveur, aucune donnée individuelle ni trajectoire.</li>
           <li><b>Limites :</b> les performances valident la méthode sur un monde simulé, pas la précision terrain. Le tracé du métro et ses effets sont indicatifs.</li>
         </ul>
       </Card>
@@ -307,7 +307,7 @@ function Terr({ dates }) {
             </div>
           </Card>
           <Card title="Synthèse par sous-préfecture" sub="Somme de la fréquentation des hexagones touchés par au moins une localité de la sous-préfecture (hexagones masqués exclus)"
-            right={<button className="tab" onClick={() => toCsv(resume, `fluxvision_sous_prefectures_${jour}.csv`)}>⬇ Exporter (CSV)</button>}>
+            right={<button className="tab" onClick={() => toCsv(resume, `fluxvision_sous_prefectures_${jour}.csv`)}><Icon nom="telecharger" size={15} /> Exporter (CSV)</button>}>
             <Table rows={resume} cols={[{ k: "sous_prefecture", l: "Sous-préfecture" }, { k: "n_localites", l: "Localités", num: true, f: fmt }, { k: "n_couvertes", l: "Couvertes", num: true, f: fmt },
               { k: "n_hexagones", l: "Hexagones", num: true, f: fmt }, { k: "presence", l: "Fréquentation", num: true, f: fmt }, { k: "residents", l: "Résidents", num: true, f: fmt },
               { k: "navetteurs", l: "Navetteurs", num: true, f: fmt }, { k: "visiteurs", l: "Visiteurs", num: true, f: fmt }]} />

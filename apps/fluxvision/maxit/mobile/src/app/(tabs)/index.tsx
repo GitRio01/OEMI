@@ -54,7 +54,7 @@ export default function Accueil() {
               <Text style={s.heroTagTxt}>Conseiller IA</Text>
             </View>
             <Text style={s.heroTitre}>Quelle activité lancer dans votre commune ?</Text>
-            <Text style={s.heroTxt}>Discutez avec Konan, par écrit ou par note vocale, en français, en bambara ou en baoulé.</Text>
+            <Text style={s.heroTxt}>Discutez avec Akissi, par écrit ou par note vocale, en français, en bambara ou en baoulé.</Text>
             <View style={s.heroBouton}>
               <Text style={s.heroBoutonTxt}>Démarrer</Text>
               <Ionicons name="chevron-forward" size={16} color="#000" />

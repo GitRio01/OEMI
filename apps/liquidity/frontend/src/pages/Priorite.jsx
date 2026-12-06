@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { ResponsiveContainer, ComposedChart, LineChart, Line, Area, Bar, BarChart, Cell, XAxis, YAxis, Tooltip, CartesianGrid, Legend } from "recharts";
 import { useApi, qs, fmt, fcfa, pct, day } from "../api.js";
-import { Card, Kpi, State, Select, Table, Synth, Chip, toCsv } from "../ui.jsx";
+import { Card, Kpi, State, Select, Table, Synth, Chip, toCsv, Icon } from "../ui.jsx";
 import Map from "../Map.jsx";
 
 const ORANGE = "#FF7900", BLUE = "#2E86C1", GREY = "#9AA0AA", RED = "#C0392B", GREEN = "#3A9D5D";
@@ -62,7 +62,7 @@ function Classement({ jour, h, zone }) {
           <Card title="Carte des priorités" sub="Couleur = niveau de priorité · taille = risque de rupture · positions fictives">
             <Map layers={layers} height={460} center={[6.5, -5]} zoom={7} onPick={(d) => setPid(d.point_id)} /></Card>
           <Card title="Classement" sub="Rang de priorité (ITL 60 % · IPS 20 % · exposition 20 %)"
-            right={<button className="tab" onClick={() => toCsv(pts, `OEMI_priorite_${jour}_J${h}.csv`)}>⬇ Exporter (CSV)</button>}>
+            right={<button className="tab" onClick={() => toCsv(pts, `OEMI_priorite_${jour}_J${h}.csv`)}><Icon nom="telecharger" size={15} /> Exporter (CSV)</button>}>
             <Table rows={pts} max={100} onRow={(r) => setPid(r.point_id)} active={(r) => r.point_id === cur.point_id} cols={[
               { k: "priority_rank", l: "#", num: true }, { k: "point_id", l: "Point" }, { k: "zone", l: "Zone", f: zl },
               { k: "p_rupture", l: "Risque", num: true, f: (v) => pct(v) }, { k: "priority_score", l: "Priorité", num: true, f: (v) => fmt(v, 1) },
@@ -132,7 +132,7 @@ function Reco({ jour, h }) {
         <Kpi label="Volume évité" value={fcfa(rows.reduce((a, x) => a + (x.volume_evite_fcfa || 0), 0))} hint="estimation indicative" tone="blue" />
       </div>
       <Card title="Transferts proposés" sub="Receveur : risque de rupture ≥ 10 % · donneur : risque ≤ 3 %, voisin, il garde au moins 2 jours de retraits"
-        right={rows.length ? <button className="tab" onClick={() => toCsv(rows, `OEMI_reequilibrage_${jour}.csv`)}>⬇ Exporter (CSV)</button> : null}>
+        right={rows.length ? <button className="tab" onClick={() => toCsv(rows, `OEMI_reequilibrage_${jour}.csv`)}><Icon nom="telecharger" size={15} /> Exporter (CSV)</button> : null}>
         <State s={r}>{rows.length ? (
           <Table rows={rows} max={100} cols={[
             { k: "recipient", l: "Point en tension" }, { k: "recipient_p", l: "Risque", num: true, f: (v) => pct(v) }, { k: "donor", l: "Donneur", f: (v) => v || "Réappro. externe" },
@@ -186,7 +186,7 @@ function Modele() {
           <Kpi label="IPS" value={ips.version || "—"} hint={`${(ips.available_criteria || []).length} critères sur 5 disponibles`} />
           <Kpi label="Recommandations" value={rc.version || "—"} hint={rc.backtest ? `${fmt(rc.backtest["précision des receveurs"] * 100)} % de receveurs corrects` : ""} />
         </div>
-        <Card title="Fiche de scoring" sub="Formule, poids, backtest et limites (document de Yeo)"><pre style={{ whiteSpace: "pre-wrap", fontSize: 12.5 }}>{m.data.fiche_scoring_y5}</pre></Card>
+        <Card title="Fiche de scoring" sub="Formule, poids, backtest et limites (document du modèle)"><pre style={{ whiteSpace: "pre-wrap", fontSize: 12.5 }}>{m.data.fiche_scoring_y5}</pre></Card>
         <div style={{ height: 14 }} />
         <Card title="Fiche de recommandations" sub="Règles de rééquilibrage, sensibilité et limites"><pre style={{ whiteSpace: "pre-wrap", fontSize: 12.5 }}>{m.data.fiche_reco_y6}</pre></Card>
       </>

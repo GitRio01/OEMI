@@ -90,7 +90,7 @@ export default function Reglages() {
           <View style={s.ligneReglage}>
             <View style={{ flex: 1 }}>
               <Text style={s.label}>Réponses vocales</Text>
-              <Text style={s.aide}>Konan répond aussi par note vocale à vos messages écrits.</Text>
+              <Text style={s.aide}>Akissi répond aussi par note vocale à vos messages écrits.</Text>
             </View>
             <Switch value={e.reponseVocale} onValueChange={(x) => e.maj({ reponseVocale: x })} trackColor={{ true: C.orange, false: C.carte2 }} thumbColor="#fff" />
           </View>

@@ -62,7 +62,7 @@ def test_agent_deepseek_appelle_le_modele(client, monkeypatch):
     assert r["cartes"][0]["type"] == "evaluation" and r["cartes"][0]["commune"] == "Marcory"
     assert "/100" in r["texte"]
     premier = faux.appels[0]
-    assert premier["messages"][0]["role"] == "system" and "Konan" in premier["messages"][0]["content"]
+    assert premier["messages"][0]["role"] == "system" and "Akissi" in premier["messages"][0]["content"]
     assert {t["function"]["name"] for t in premier["tools"]} >= {"evaluer_activite", "recommander_activites", "prevoir_frequentation"}
     assert premier["extra_body"] == {"thinking": {"type": "disabled"}}
     # le 2e appel contient le résultat de l'outil, rattaché au bon identifiant

@@ -14,9 +14,9 @@ body{margin:0;font:14px/1.5 "Inter","Segoe UI",system-ui,sans-serif;background:v
 h1{font-size:22px;margin:0 0 2px}h3{margin:0;font-size:15px}
 .muted{color:var(--muted);margin:2px 0 0;font-size:13px}
 .page-h{margin-bottom:16px}
-.grid{display:grid;gap:14px}.g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+.grid{display:grid;gap:14px}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
 .g-map{grid-template-columns:1.5fr 1fr}
-@media(max-width:1100px){.g4{grid-template-columns:repeat(2,1fr)}.g-map,.g2,.g3{grid-template-columns:1fr}}
+@media(max-width:1100px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.g-map,.g2,.g3{grid-template-columns:1fr}}
 @media(max-width:800px){.layout{grid-template-columns:1fr}.side{position:static;height:auto;flex-direction:row;flex-wrap:wrap}.side small{display:none}}
 .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:14px}
 .card-h{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:12px;flex-wrap:wrap}
@@ -45,3 +45,12 @@ tr.click{cursor:pointer}tr.click:hover,tr.on{background:rgba(255,121,0,.12)}
 .tab{all:unset;cursor:pointer;padding:6px 14px;border:1px solid var(--line);border-radius:20px;background:var(--card);font-size:13px}
 .tab.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 input[type=range]{accent-color:var(--orange)}
+
+/* icônes vectorielles insérées dans le texte */
+.tab svg,.synth svg,.state svg,.nav svg,button svg{vertical-align:-3px;margin-right:6px;flex:none}.nav svg{margin-right:10px}
+
+/* espacement : aucun bloc ne déborde sur son voisin */
+.grid{gap:20px}.grid>*{min-width:0}.card{min-width:0;margin-bottom:20px}.grid>.card{margin-bottom:0}
+.table-wrap{max-width:100%;overflow:auto}.leaflet-container{position:relative;z-index:0}
+.state,.synth{margin-bottom:20px}.state.err{font-weight:400}.state.err b{font-weight:700}
+.page-h{margin-bottom:20px}

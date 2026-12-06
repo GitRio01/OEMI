@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { ResponsiveContainer, LineChart, Line, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid, Legend, Cell, ReferenceLine } from "recharts";
 import { useApi, qs, fmt, fcfa, day } from "../api.js";
-import { Card, Kpi, State, Select, Table, Synth, Chip, toCsv } from "../ui.jsx";
+import { Card, Kpi, State, Select, Table, Synth, Chip, toCsv, Icon } from "../ui.jsx";
 import Map from "../Map.jsx";
 
 const ORANGE = "#FF7900", BLUE = "#1a7fb5", GREEN = "#32c832", GREY = "#9AA0AA", ROUGE = "#cd3c14";
@@ -25,12 +25,10 @@ const Avertissement = ({ d }) => {
   if (!d) return null;
   const t = d.detail || {};
   const manque = [];
-  if (!d.points_om) manque.push(<span key="p">Aucun point Orange Money n'est rattaché à la zone étudiée
-    {t.neon != null ? ` (Neon : ${t.neon} point(s) lu(s), hors zone)` : t.erreur_neon ? ` (lecture Neon impossible : ${t.erreur_neon})` : ""}
-    {t.csv != null ? `, fichier d'Abidjan de Liquidity OM : ${t.csv} point(s)` : ""} : l'offre est alors mesurée avec les banques/ATM d'OpenStreetMap seulement. </span>);
-  if (!d.osm) manque.push(<span key="o">Aucun lieu OpenStreetMap n'est lisible (<code>lieux_osm</code>) : commerces et banques/ATM non comptés. </span>);
+  if (!d.points_om) manque.push(<span key="p">Aucun point Orange Money n'est rattaché à la zone étudiée : l'offre est mesurée à partir des banques et distributeurs automatiques d'OpenStreetMap uniquement. </span>);
+  if (!d.osm) manque.push(<span key="o">Les lieux d'OpenStreetMap (commerces, banques, distributeurs) ne sont pas disponibles : ils ne sont pas comptabilisés. </span>);
   else if (!t.n_commerces) manque.push(<span key="c">Aucun commerce OpenStreetMap n'est rattaché à la zone : le critère « faible concurrence » est neutre. </span>);
-  return manque.length ? <div className="synth">{manque}Les écarts demande/offre et les opportunités sont à lire avec prudence.</div> : null;
+  return manque.length ? <div className="synth"><Icon nom="alerte" size={16} /> {manque}Les écarts entre demande et offre, ainsi que les opportunités, sont à interpréter avec prudence.</div> : null;
 };
 
 // ================================================================= Économie locale
@@ -81,7 +79,7 @@ export function EcoLocale({ dates, iae }) {
           </div>
           <div className="grid g2">
             <Card title="Score d'activité Orange Money par commune" sub="0-100 : 60 % paiements marchands + 40 % volume, rang centile, pondéré par la présence"
-              right={<button className="tab" onClick={() => toCsv(D.communes.map((c) => ({ commune: c.commune, score_activite: Math.round(c.score_activite), paiements_pour_1000: c.paiements_pour_1000?.toFixed(1), volume_om_fcfa: Math.round(c.volume_om), points_pour_10000: c.points_pour_10000?.toFixed(1) })), "score_activite_communes.csv")}>⬇ CSV</button>}>
+              right={<button className="tab" onClick={() => toCsv(D.communes.map((c) => ({ commune: c.commune, score_activite: Math.round(c.score_activite), paiements_pour_1000: c.paiements_pour_1000?.toFixed(1), volume_om_fcfa: Math.round(c.volume_om), points_pour_10000: c.points_pour_10000?.toFixed(1) })), "score_activite_communes.csv")}><Icon nom="telecharger" size={15} /> CSV</button>}>
               <ResponsiveContainer width="100%" height={Math.max(260, 30 * D.communes.length)}>
                 <BarChart data={D.communes} layout="vertical" margin={{ left: 30 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#8884" /><XAxis type="number" domain={[0, 100]} /><YAxis type="category" dataKey="commune" width={90} />
@@ -106,12 +104,12 @@ export function EcoLocale({ dates, iae }) {
           </Card>
           <div className="grid g2">
             <Card title="Zones sous-équipées en points de service" sub="Forte demande Orange Money (retraits + paiements) face à peu de points : où ouvrir un point ou renforcer la liquidité"
-              right={<button className="tab" onClick={() => toCsv(sousEq, "zones_sous_equipees.csv")}>⬇ CSV</button>}>
+              right={<button className="tab" onClick={() => toCsv(sousEq, "zones_sous_equipees.csv")}><Icon nom="telecharger" size={15} /> CSV</button>}>
               <Table rows={sousEq} max={12} cols={[...col, { k: "besoin", l: "Tension", num: true, f: fmt }, { k: "demande_om", l: "Transactions OM/j", num: true, f: fmt },
                 { k: "n_points_om", l: "Points OM", num: true, f: fmt }, { k: "n_services_fin", l: "Banques/ATM", num: true, f: fmt }]} />
             </Card>
             <Card title="Classement des opportunités pour un commerçant" sub="40 % fréquentation + 30 % paiements par Orange Money + 30 % faible concurrence (commerces OSM)"
-              right={<button className="tab" onClick={() => toCsv(opp, "opportunites_commercants.csv")}>⬇ CSV</button>}>
+              right={<button className="tab" onClick={() => toCsv(opp, "opportunites_commercants.csv")}><Icon nom="telecharger" size={15} /> CSV</button>}>
               <Table rows={opp} max={12} cols={[...col, { k: "score_opportunite", l: "Score", num: true, f: fmt }, { k: "estim_recalibree", l: "Personnes", num: true, f: fmt },
                 { k: "n_commerces", l: "Commerces", num: true, f: fmt }]} />
             </Card>
@@ -144,8 +142,8 @@ export function Collectivite({ dates }) {
       <div className="filters">
         <SelJour jour={jour} setJour={setJour} dates={dates} />
         <Select label="Commune" value={cur?.commune} onChange={setSel} options={(D?.communes || []).map((c) => c.commune)} />
-        <button className="tab" onClick={() => toCsv(csvCommunes(D.communes), `synthese_collectivites_${jour}.csv`)} disabled={!D}>⬇ Exporter toutes les communes (CSV)</button>
-        <button className="tab" onClick={() => window.print()}>🖨 Imprimer / PDF</button>
+        <button className="tab" onClick={() => toCsv(csvCommunes(D.communes), `synthese_collectivites_${jour}.csv`)} disabled={!D}><Icon nom="telecharger" size={15} /> Exporter toutes les communes (CSV)</button>
+        <button className="tab" onClick={() => window.print()}><Icon nom="imprimer" size={15} /> Imprimer / PDF</button>
       </div>
       <State s={r}>{D && cur && (
         <>
@@ -234,7 +232,7 @@ export function Validation() {
                     <Line dataKey="estim_france" name="Méthode France" stroke={GREY} dot={false} strokeDasharray="4 3" /></LineChart>
                 </ResponsiveContainer>
               )}
-              <p className="muted" style={{ marginTop: 8 }}>⚠ La référence est la vérité du monde simulé : elle prouve que la méthode fonctionne, pas qu'elle est exacte sur le terrain.</p>
+              <p className="muted" style={{ marginTop: 8 }}><Icon nom="alerte" size={15} /> La référence est la vérité du monde simulé : elle prouve que la méthode fonctionne, pas qu'elle est exacte sur le terrain.</p>
             </Card>
           </div>
           <Card title="Contrôle externe sur données publiques réelles : recensement RGPH 2021 (ANStat)" sub="La population résidente estimée doit classer les communes comme le recensement">
@@ -276,7 +274,7 @@ export function Validation() {
                   </tbody>
                 </table></div>
                 <p className="muted" style={{ marginTop: 10 }}>
-                  Références lues dans : <b>{O.origine}</b> ({O.references.length} chiffres nationaux, source et page indiquées dans le fichier <code>indicateurs_externes.csv</code>).
+                  {O.references.length} chiffres nationaux de référence, avec la source et la page indiquées pour chacun.
                   Les chiffres ARTCI et Global Findex sont relayés par la presse : à re-vérifier dans le document d'origine avant publication.
                 </p>
                 <details><summary>Voir les chiffres nationaux utilisés</summary>
@@ -291,12 +289,12 @@ export function Validation() {
                 { k: "mape_redresse", l: "Redressement adapté", num: true, f: pc }, { k: "mape_france", l: "Méthode France", num: true, f: pc }]} />
           </Card>
           <Card title="Quelles données réelles ou publiques pour valider ?" sub="État de chaque source pour ce projet"
-            right={<button className="tab" onClick={() => toCsv(S.map((s) => ({ source: s.source, usage: s.usage, etat: s.etat, table: s.dans_neon, licence: s.licence, url: s.url })), "sources_validation.csv")}>⬇ CSV</button>}>
+            right={<button className="tab" onClick={() => toCsv(S.map((s) => ({ source: s.source, usage: s.usage, etat: s.etat, licence: s.licence, url: s.url })), "sources_validation.csv")}><Icon nom="telecharger" size={15} /> CSV</button>}>
             <div className="table-wrap"><table>
               <thead><tr><th>Source</th><th>Rôle dans la validation</th><th>État</th><th>Licence</th></tr></thead>
               <tbody>{S.map((s) => (
                 <tr key={s.source}>
-                  <td>{s.url ? <a href={s.url} target="_blank" rel="noreferrer">{s.source}</a> : s.source}<br /><small className="muted">{s.dans_neon}</small></td>
+                  <td>{s.url ? <a href={s.url} target="_blank" rel="noreferrer">{s.source}</a> : s.source}</td>
                   <td>{s.usage}</td>
                   <td><span className={"etat " + (/Utilisée|Disponible/.test(s.etat) ? "ok" : /Non/.test(s.etat) ? "ko" : "att")}>{s.etat}</span></td>
                   <td><small>{s.licence}</small></td>

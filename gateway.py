@@ -3,7 +3,7 @@
     http://localhost:8030/              accueil (choix de l'application)
     http://localhost:8030/fluxvision/   Flux Vision adapté (flux de population, Max it, territoires)
     http://localhost:8030/liquidity/    Liquidité Orange Money (ITL, IPS, rééquilibrage)
-    http://localhost:8030/liquidityom/  Liquidity OM de Bony : espace prestataires Orange Money + console Orange (modèle XGBoost embarqué)
+    http://localhost:8030/liquidityom/  Liquidity OM : espace prestataires Orange Money + console Orange (modèle XGBoost embarqué)
     http://localhost:8030/fluxvision/docs  et  /liquidity/docs   documentation de chaque API
 
 Lancement (depuis ce dossier, environnement virtuel actif) :
@@ -19,17 +19,18 @@ from pathlib import Path
 
 from datetime import date
 
-from fastapi import Depends, FastAPI
+from fastapi import Depends, FastAPI, Query
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from apps.fluxvision.backend.main import app as fluxvision, flux_localites
+import apps.liquidity.backend.main as liq
 from apps.liquidity.backend.main import app as liquidity
 
 RACINE = Path(__file__).resolve().parent
 ACCUEIL = RACINE / "accueil.html"
 
-# Liquidity OM (Bony) est une application autonome dont les modules (base, moteur, reglages…) s'importent à plat :
+# Liquidity OM est une application autonome dont les modules (base, moteur, reglages…) s'importent à plat :
 # son dossier backend est ajouté au chemin de recherche et son main.py est chargé sous un nom propre.
 _LIQOM = RACINE / "apps" / "liquidityom" / "backend"
 sys.path.insert(0, str(_LIQOM))
@@ -49,6 +50,72 @@ def territoires(jour: str = "2026-09-15", zone: str = "pays", type_lieu: str | N
 
 
 liquidityom.add_api_route("/api/admin/territoires", territoires, methods=["GET"])
+
+
+# ---- Écrans de la console Orange alimentés par la base Neon : mêmes fonctions que l'application Liquidity (une seule source, pas de copie).
+# Réservés aux comptes Orange ; une table absente renvoie une erreur 503 pour cet écran seulement.
+_orange = _mod_securite.orange
+
+
+def _ref() -> date:
+    """« Aujourd'hui » de la démonstration de Liquidity OM (date de référence choisie dans les paramètres)."""
+    return date.fromisoformat(_mod.date_reference())
+
+
+def _yeo_dates(_u: dict = Depends(_orange)):
+    return liq.prio_dates()
+
+
+def _yeo_classement(jour: date, horizon: int = Query(1, ge=1, le=7), zone: str | None = None, limit: int = Query(200, le=500), _u: dict = Depends(_orange)):
+    return liq.prio_classement(jour, horizon, zone, limit)
+
+
+def _yeo_point(point_id: str, horizon: int = Query(1, ge=1, le=7), _u: dict = Depends(_orange)):
+    return liq.prio_point(point_id, horizon)
+
+
+def _yeo_facteurs(point_id: str, jour: date, horizon: int = Query(1, ge=1, le=7), _u: dict = Depends(_orange)):
+    return liq.prio_facteurs(point_id, jour, horizon)
+
+
+def _yeo_reco(jour: date, horizon: int = Query(1, ge=1, le=7), _u: dict = Depends(_orange)):
+    return liq.prio_recommandations(jour, horizon)
+
+
+def _yeo_reco_dates(_u: dict = Depends(_orange)):
+    return liq.prio_reco_dates()
+
+
+def _yeo_ips(_u: dict = Depends(_orange)):
+    return liq.ips_zones()
+
+
+def _yeo_modele(_u: dict = Depends(_orange)):
+    return liq.modele()
+
+
+def _zones_sous_desservies(horizon: int = Query(1, ge=1, le=7), _u: dict = Depends(_orange)):
+    return {"date_reference": _ref().isoformat(), "zones": liq.urban_zones(_ref(), horizon)}
+
+
+def _metrics(_u: dict = Depends(_orange)):
+    return liq.liquidity_metrics()
+
+
+def _rural_tout(_u: dict = Depends(_orange)):
+    return liq.rural_tout()
+
+
+def _rural_rattachement(_u: dict = Depends(_orange)):
+    return liq.rural_rattachement()
+
+
+for _chemin, _f in (("/api/admin/yeo/dates", _yeo_dates), ("/api/admin/yeo/classement", _yeo_classement), ("/api/admin/yeo/point/{point_id}", _yeo_point),
+                    ("/api/admin/yeo/facteurs", _yeo_facteurs), ("/api/admin/yeo/recommandations", _yeo_reco), ("/api/admin/yeo/recommandations/dates", _yeo_reco_dates),
+                    ("/api/admin/yeo/ips-zones", _yeo_ips), ("/api/admin/yeo/modele", _yeo_modele),
+                    ("/api/admin/zones-sous-desservies", _zones_sous_desservies), ("/api/admin/metrics", _metrics),
+                    ("/api/admin/rural-detail/tout", _rural_tout), ("/api/admin/rural-detail/rattachement", _rural_rattachement)):
+    liquidityom.add_api_route(_chemin, _f, methods=["GET"])
 
 
 @asynccontextmanager

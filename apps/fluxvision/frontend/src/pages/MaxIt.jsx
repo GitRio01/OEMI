@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useApi, qs, fmt } from "../api.js";
-import { Card, State } from "../ui.jsx";
+import { Card, State, Icon } from "../ui.jsx";
 
 const ORANGE = "#FF7900";
 const JOURS = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
@@ -31,17 +31,7 @@ export default function MaxIt() {
   useEffect(() => () => window.speechSynthesis?.cancel(), []);
 
   return (
-    <div className="grid g2">
-      <Card title="Restitution mobile-first pour les commerçants" sub="Maquette Max it interactive : tout se manipule directement sur l'écran du téléphone">
-        <ul className="muted" style={{ lineHeight: 1.8, paddingLeft: 18 }}>
-          <li><b>Commune</b> : touche le nom en haut du téléphone pour en changer.</li>
-          <li><b>Langue</b> : bascule Français, Dioula ou Baoulé sur l'écran.</li>
-          <li><b>Jour</b> : touche une barre du graphique, ou l'onglet Semaine, pour voir la fréquentation attendue de ce jour.</li>
-          <li><b>Écouter</b> : lit le résumé à voix haute (voix du navigateur, en français).</li>
-          <li><b>Conseiller</b> : pose une question à Konan, l'assistant Max it (nécessite le service <code>maxit/backend</code> sur le port 8001).</li>
-        </ul>
-        <p className="muted">Les intitulés en dioula et baoulé sont provisoires : à faire traduire et valider par des locuteurs natifs. Accès aussi prévu par USSD (code à définir).</p>
-      </Card>
+    <div style={{ display: "flex", justifyContent: "center" }}>
       <State s={m}>{m.data && m.data.prochains.length > 0 && (
         <Telephone T={T} c={c} setC={setC} lang={lang} setLang={setLang} tab={tab} setTab={setTab} sel={sel} setSel={setSel}
           choix={choix} setChoix={setChoix} parle={parle} setParle={setParle} note={note} setNote={setNote}
@@ -84,7 +74,7 @@ function Telephone({ T, c, setC, lang, setLang, tab, setTab, sel, setSel, choix,
             </div>
             <div style={{ fontSize: 18, fontWeight: 700, marginTop: 6 }}>{T.titre}</div>
             <button onClick={() => setChoix(true)} title={T.change} style={{ border: 0, background: "none", padding: 0, cursor: "pointer", fontSize: 14, fontWeight: 600, color: ORANGE }}>
-              {c} ▾
+              {c} <Icon nom="chevron" size={14} />
             </button>
           </div>
 
@@ -93,7 +83,7 @@ function Telephone({ T, c, setC, lang, setLang, tab, setTab, sel, setSel, choix,
               <>
                 <div style={carte}>
                   <div style={{ fontSize: 12, color: "#666" }}>{T.act}</div><div style={{ fontSize: 30, fontWeight: 700 }}>{fmt(d.iae_now, 0)}</div>
-                  <div style={{ fontSize: 12, color: delta >= 0 ? "#2E7D32" : "#C62828" }}>{delta >= 0 ? "▲" : "▼"} {fmt(Math.abs(delta), 0)} pts {T.vs}</div>
+                  <div style={{ fontSize: 12, color: delta >= 0 ? "#2E7D32" : "#C62828" }}><Icon nom={delta >= 0 ? "haut" : "bas"} size={13} /> {fmt(Math.abs(delta), 0)} pts {T.vs}</div>
                 </div>
                 <div style={carte}>
                   <div style={{ fontSize: 12, color: "#666" }}>{i === best ? T.best : T.chosen}</div>
@@ -111,7 +101,7 @@ function Telephone({ T, c, setC, lang, setLang, tab, setTab, sel, setSel, choix,
                   {p.map((x, k) => <span key={x.date} style={{ flex: 1, textAlign: "center", fontSize: 10, color: k === i ? "#000" : "#999", fontWeight: k === i ? 700 : 400 }}>{INITIALES[new Date(x.date).getUTCDay()]}</span>)}
                 </div>
                 <button onClick={ecouter} style={{ width: "100%", border: 0, cursor: "pointer", background: ORANGE, color: "#000", borderRadius: 24, padding: 12, fontWeight: 700, fontSize: 14 }}>
-                  🔊 {parle ? T.stop : T.ecouter}
+                  <Icon nom="hautparleur" size={17} /> {parle ? T.stop : T.ecouter}
                 </button>
                 {note && <div style={{ fontSize: 11, color: "#B26A00", marginTop: 8, textAlign: "center" }}>{note}</div>}
                 <div style={{ textAlign: "center", fontSize: 11, color: "#888", marginTop: 10 }}>Aussi disponible par USSD · données agrégées</div>
@@ -135,10 +125,10 @@ function Telephone({ T, c, setC, lang, setLang, tab, setTab, sel, setSel, choix,
           </div>
 
           <div style={{ display: "flex", borderTop: "1px solid #eee", background: "#fff" }}>
-            {[["home", "⌂", T.home], ["week", "▦", T.week], ["advisor", "✦", T.advisor]].map(([k, ic, l]) => (
+            {[["home", "maison", T.home], ["week", "calendrier", T.week], ["advisor", "assistant", T.advisor]].map(([k, ic, l]) => (
               <button key={k} onClick={() => setTab(k)} style={{ flex: 1, border: 0, background: "none", cursor: "pointer", padding: "8px 0 10px", fontSize: 11,
                 color: tab === k ? ORANGE : "#888", fontWeight: tab === k ? 700 : 400 }}>
-                <div style={{ fontSize: 17 }}>{ic}</div>{l}
+                <div><Icon nom={ic} size={19} /></div>{l}
               </button>
             ))}
           </div>
@@ -161,8 +151,8 @@ function Telephone({ T, c, setC, lang, setLang, tab, setTab, sel, setSel, choix,
 }
 
 function Conseiller({ T, lang, c }) {
-  const [serveur, setServeur] = useState(() => lire("maxit_serveur", "http://localhost:8001"));
-  const [msgs, setMsgs] = useState([{ de: "k", t: "Bonjour, je suis Konan. Quelle activité voulez-vous lancer, et dans quelle commune ?" }]);
+  const serveur = lire("maxit_serveur", "http://localhost:8001");   // adresse du service Max it (modifiable par configuration du navigateur)
+  const [msgs, setMsgs] = useState([{ de: "k", t: "Bonjour, je suis Akissi. Quelle activité voulez-vous lancer, et dans quelle commune ?" }]);
   const [txt, setTxt] = useState(""), [occupe, setOccupe] = useState(false), [session, setSession] = useState(null);
   const fin = useRef(null);
   useEffect(() => { fin.current?.scrollIntoView?.({ block: "end" }); }, [msgs, occupe]);
@@ -183,16 +173,12 @@ function Conseiller({ T, lang, c }) {
       const ev = (j.cartes || []).find((x) => x.type === "evaluation");
       setMsgs((l) => [...l, { de: "k", t: j.texte, carte: ev, av: j.avertissements }]);
     } catch (e) {
-      setMsgs((l) => [...l, { de: "k", t: `Conseiller injoignable (${serveur}). Lance le service Max it (port 8001), puis réessaie.`, erreur: String(e.message || e) }]);
+      setMsgs((l) => [...l, { de: "k", t: "Le conseiller est momentanément indisponible. Réessayez dans quelques instants.", erreur: true }]);
     } finally { clearTimeout(minuteur); setOccupe(false); }
   };
 
   return (
     <div style={{ display: "flex", flexDirection: "column", height: "100%" }}>
-      <label style={{ fontSize: 10, color: "#888" }}>Service Max it
-        <input value={serveur} onChange={(e) => { setServeur(e.target.value); ecrire("maxit_serveur", e.target.value); }}
-          style={{ display: "block", width: "100%", boxSizing: "border-box", fontSize: 11, padding: "3px 6px", border: "1px solid #ddd", borderRadius: 6, marginBottom: 8 }} />
-      </label>
       <div style={{ flex: 1 }}>
         {msgs.map((m, k) => (
           <div key={k} style={{ display: "flex", justifyContent: m.de === "u" ? "flex-end" : "flex-start", marginBottom: 8 }}>
@@ -208,7 +194,7 @@ function Conseiller({ T, lang, c }) {
             </div>
           </div>
         ))}
-        {occupe && <div style={{ fontSize: 12, color: "#888" }}>Konan réfléchit…</div>}
+        {occupe && <div style={{ fontSize: 12, color: "#888" }}>Akissi réfléchit…</div>}
         <div ref={fin} />
       </div>
       <form onSubmit={(e) => { e.preventDefault(); envoyer(); }} style={{ display: "flex", gap: 6, marginTop: 8 }}>

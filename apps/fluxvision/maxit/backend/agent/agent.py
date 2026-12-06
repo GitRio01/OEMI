@@ -182,7 +182,7 @@ def _repondre_demo(s: Session, message: str) -> Reponse:
         elif st.get("salue"):
             rep.texte = f"Dans quelle commune voulez-vous vous installer : {liste} ?"
         else:
-            rep.texte = f"Bonjour, je suis Konan, votre conseiller commerce. Dans quelle commune voulez-vous vous installer : {liste} ?"
+            rep.texte = f"Bonjour, je suis Akissi, votre conseiller commerce. Dans quelle commune voulez-vous vous installer : {liste} ?"
         st["salue"] = True
     elif any(k in t for k in ("jour", "fête", "fete", "semaine", "fréquent", "frequent", "monde", "noël", "noel")) and not activite_ici:
         r = appel("prevoir_frequentation", commune=s.commune, jours=7)

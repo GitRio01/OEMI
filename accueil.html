@@ -33,7 +33,7 @@ a{color:inherit}
 .btn.or{background:var(--orange);border-color:var(--orange);color:#000}.btn.or:hover{background:#e66d00;border-color:#e66d00}
 .hud{position:absolute;z-index:6;right:28px;top:84px;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
 .chip{background:#000a;border:1px solid #ffffff33;border-radius:999px;padding:7px 14px;font-size:13px;backdrop-filter:blur(6px);display:flex;gap:8px;align-items:center;white-space:nowrap}
-.chip b{color:var(--orange)}
+.chip b{color:var(--orange)}.chip .ic{display:inline-flex;font-style:normal}.etape .n svg{display:block}
 .chip.alerte{border-color:#cd3c14aa}.chip.alerte b{color:#ff6a3d}
 .legende{position:absolute;z-index:6;left:48px;bottom:26px;right:28px;display:flex;gap:18px;flex-wrap:wrap;font-size:12.5px;color:#cfcfcf}
 .legende span{display:inline-flex;align-items:center;gap:7px}
@@ -74,8 +74,8 @@ footer{max-width:1160px;margin:0 auto;padding:40px 28px 46px;color:var(--gris);f
   <div class="sansgl" id="sansgl"></div>
   <div class="voile"></div>
   <div class="hud">
-    <div class="chip" id="chip-phase">☀ <span><b>Journée</b> · tout le monde converge vers le centre</span></div>
-    <div class="chip alerte" id="chip-risque">⚠ <span><b id="n-risque">0</b> point(s) Orange Money en risque de rupture</span></div>
+    <div class="chip" id="chip-phase"><i class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/></svg></i><span><b>Journée</b> · tout le monde converge vers le centre</span></div>
+    <div class="chip alerte" id="chip-risque"><i class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v5M12 18v.5"/></svg></i><span><b id="n-risque">0</b> point(s) Orange Money en risque de rupture</span></div>
   </div>
   <div class="texte">
     <div class="eyebrow">Domaine 4 · Économie locale · Abidjan · données simulées</div>
@@ -85,7 +85,7 @@ footer{max-width:1160px;margin:0 auto;padding:40px 28px 46px;color:var(--gris);f
     <div class="cta"><a class="btn or" href="fluxvision/">Ouvrir Flux Vision →</a><a class="btn" href="liquidityom/">Ouvrir Liquidity OM →</a></div>
   </div>
   <div class="legende">
-    <span><i style="background:linear-gradient(90deg,#ffd9b0,#ff7900,#b34700)"></i>hauteur = personnes présentes (hexagones H3)</span>
+    <span><i style="background:linear-gradient(90deg,#ffd9b0,#ff7900,#b34700)"></i>hauteur = personnes présentes (zones hexagonales)</span>
     <span><i style="background:#ffd29a;border-radius:50%"></i>points lumineux = personnes en déplacement</span>
     <span><i style="background:#32c832;border-radius:50%"></i><i style="background:#ffb400;border-radius:50%"></i><i style="background:#cd3c14;border-radius:50%"></i>anneau = niveau de cash d’un point Orange Money</span>
   </div>
@@ -106,23 +106,23 @@ footer{max-width:1160px;margin:0 auto;padding:40px 28px 46px;color:var(--gris);f
   <h2>Une IA responsable, vérifiable</h2>
   <p class="sous">Ce que la plateforme garantit déjà, et ce qu’elle ne prétend pas faire.</p>
   <div class="etapes q">
-    <div class="etape"><div class="n">🔒</div><h3>Aucune donnée individuelle</h3><p>Tout est agrégé par hexagone (≈ 0,74 km²) ; aucune trajectoire ni identité.</p><ul><li>un hexagone de moins de 50 personnes n’est jamais affiché</li><li>filtre appliqué côté serveur</li></ul></div>
-    <div class="etape"><div class="n">🔍</div><h3>Méthodes lisibles</h3><p>Chaque indicateur affiche sa formule : poids, seuils et règles de besoin sont écrits à l’écran.</p><ul><li>scores relatifs, pas des montants promis</li><li>recommandations, jamais de décision automatique</li></ul></div>
-    <div class="etape"><div class="n">✔</div><h3>Indicateurs contrôlés</h3><p>Écran « Validation » : prévision vs observé, redressement vs référence, population vs recensement RGPH 2021 (ANStat).</p><ul><li>données publiques réelles listées avec leur licence</li><li>limites du monde simulé annoncées</li></ul></div>
-    <div class="etape"><div class="n">⚖</div><h3>Cadre légal et local</h3><p>Loi ivoirienne n° 2013-450 et autorisation de l’ARTCI ; modèles centralisés, données hébergées localement.</p><ul><li>base lue en lecture seule</li><li>données réelles Orange : accord écrit requis</li></ul></div>
+    <div class="etape"><div class="n"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div><h3>Aucune donnée individuelle</h3><p>Tout est agrégé par hexagone (≈ 0,74 km²) ; aucune trajectoire ni identité.</p><ul><li>un hexagone de moins de 50 personnes n’est jamais affiché</li><li>filtre appliqué côté serveur</li></ul></div>
+    <div class="etape"><div class="n"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></div><h3>Méthodes lisibles</h3><p>Chaque indicateur affiche sa formule : poids, seuils et règles de besoin sont écrits à l’écran.</p><ul><li>scores relatifs, pas des montants promis</li><li>recommandations, jamais de décision automatique</li></ul></div>
+    <div class="etape"><div class="n"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg></div><h3>Indicateurs contrôlés</h3><p>Écran « Validation » : prévision vs observé, redressement vs référence, population vs recensement RGPH 2021 (ANStat).</p><ul><li>données publiques réelles listées avec leur licence</li><li>limites du monde simulé annoncées</li></ul></div>
+    <div class="etape"><div class="n"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M7 21h10M5 7h14"/><path d="M5 7l-3 7a3 3 0 0 0 6 0L5 7zM19 7l-3 7a3 3 0 0 0 6 0l-3-7z"/></svg></div><h3>Cadre légal et local</h3><p>Loi ivoirienne n° 2013-450 et autorisation de l’ARTCI ; modèles centralisés, données hébergées localement.</p><ul><li>données consultées en lecture seule</li><li>données réelles Orange : accord écrit requis</li></ul></div>
   </div>
 </section>
 
 <section class="bloc" id="applications">
   <h2>Les applications</h2>
-  <p class="sous">Trois entrées sur la même base, en lecture seule. Chacune est autonome et a sa propre adresse.</p>
+  <p class="sous">Trois entrées sur les mêmes données. Chacune est autonome et a sa propre adresse.</p>
   <div class="cartes">
     <a class="carte" href="fluxvision/"><div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/><path d="M12 7v4M12 11l-6 6M12 11l6 6"/></svg></div>
-      <b>Flux Vision</b><span>Fréquentation par hexagone H3, redressement multi-SIM, prévisions et anomalies, économie locale (score d’activité, zones sous-équipées, opportunités commerçants), synthèse collectivité exportable, territoires et villages, validation des indicateurs, scénario métro, restitution Max it.</span><i>Ouvrir →</i></a>
+      <b>Flux Vision</b><span>Fréquentation par zone hexagonale, redressement multi-SIM, prévisions et anomalies, économie locale (score d’activité, zones sous-équipées, opportunités commerçants), synthèse collectivité exportable, territoires et villages, validation des indicateurs, scénario métro, restitution Max it.</span><i>Ouvrir →</i></a>
     <a class="carte" href="liquidityom/"><div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/><path d="M6 10v4M18 10v4"/></svg></div>
       <b>Liquidity OM</b><span>Espace prestataire Orange Money (alertes de rupture, solde, demandes) et console Orange : réseau, alertes, rééquilibrage, zones agricoles, territoires.</span><i>Ouvrir →</i></a>
     <a class="carte" href="liquidity/"><div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/></svg></div>
-      <b>Liquidité (indicateurs)</b><span>Indice de tension de liquidité (ITL) en ville, indice de potentiel saisonnier (IPS) en zone rurale, lus directement dans la base Neon.</span><i>Ouvrir →</i></a>
+      <b>Liquidité (indicateurs)</b><span>Indice de tension de liquidité (ITL) en ville, indice de potentiel saisonnier (IPS) en zone rurale, calculés à partir des données du projet.</span><i>Ouvrir →</i></a>
   </div>
 </section>
 
@@ -155,7 +155,7 @@ footer{max-width:1160px;margin:0 auto;padding:40px 28px 46px;color:var(--gris);f
     a.rotation.x = -Math.PI / 2; a.position.y = 0.0; scene.add(a);
   });
 
-  // ---- hexagones (grille H3 stylisée) : un prisme par cellule, hauteur = personnes présentes
+  // ---- hexagones (grille hexagonale stylisée) : un prisme par cellule, hauteur = personnes présentes
   const R = 9, TAILLE = 0.78, cellules = [];
   for (let q = -R; q <= R; q++) for (let r = Math.max(-R, -q - R); r <= Math.min(R, -q + R); r++) {
     const x = TAILLE * Math.sqrt(3) * (q + r / 2), z = TAILLE * 1.5 * r;
@@ -248,7 +248,7 @@ footer{max-width:1160px;margin:0 auto;padding:40px 28px 46px;color:var(--gris);f
       });
     });
     if (risque !== dernierN) { nRisque.textContent = risque; dernierN = risque; }
-    const jour = phase > 0.5; if (jour !== dernierJour) { dernierJour = jour; chipPhase.innerHTML = jour ? '<b>Journée</b> · tout le monde converge vers le centre' : '<b>Soir</b> · retour vers les quartiers résidentiels'; chipPhase.parentNode.firstChild.nodeValue = jour ? '☀ ' : '☾ '; }
+    const jour = phase > 0.5; if (jour !== dernierJour) { dernierJour = jour; chipPhase.innerHTML = jour ? '<b>Journée</b> · tout le monde converge vers le centre' : '<b>Soir</b> · retour vers les quartiers résidentiels'; chipPhase.parentNode.querySelector('.ic').innerHTML = jour ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/></svg>' : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg>'; }
   }
 
   // ---- caméra : orbite lente + léger effet de parallaxe à la souris

@@ -2,6 +2,16 @@ import { useEffect, useState } from "react";
 
 const cache = new Map();
 
+const TECH = /relation|column|psycopg|sqlalchemy|operationalerror|connection|timeout|traceback|neon|schema|resultats|does not exist|syntax|ssl|server closed|could not|fatal|errno|keyerror|attribute|typeerror|failed to fetch|networkerror|load failed/i;
+/** Transforme une erreur technique (base, réseau, serveur) en message compréhensible par l'utilisateur. */
+export function lisible(statut, detail) {
+  const d = typeof detail === "string" ? detail : "";
+  if (d && statut < 500 && !TECH.test(d)) return d;
+  if (statut === 404) return "Aucune donnée disponible pour cette sélection.";
+  return "Le service de données est momentanément indisponible. Réessayez dans quelques instants ; si le problème persiste, contactez l'administrateur de la plateforme.";
+}
+
+
 /** Récupère /api/... ; `deps` relance l'appel. Renvoie { data, error, loading }. Les réponses sont gardées en mémoire. */
 export function useApi(url) {
   const [state, setState] = useState({ data: null, error: null, loading: !!url });
@@ -12,11 +22,11 @@ export function useApi(url) {
     setState((s) => ({ ...s, loading: true, error: null }));
     fetch(url.replace(/^\//, ""))   // relatif : /liquidity/api/... sous la plateforme, /api/... en autonome
       .then(async (r) => {
-        if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(j.detail || `Erreur ${r.status}`); }
+        if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(lisible(r.status, j.detail)); }
         return r.json();
       })
       .then((d) => { cache.set(url, d); if (alive) setState({ data: d, error: null, loading: false }); })
-      .catch((e) => alive && setState({ data: null, error: e.message, loading: false }));
+      .catch((e) => alive && setState({ data: null, error: e instanceof TypeError ? lisible(0, "") : e.message, loading: false }));
     return () => { alive = false; };
   }, [url]);
   return state;

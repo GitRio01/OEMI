@@ -4,6 +4,15 @@ export class ErreurApi extends Error {
   constructor(statut, message) { super(message); this.statut = statut; }
 }
 
+const TECH = /relation|column|psycopg|sqlalchemy|operationalerror|connection|timeout|traceback|neon|schema|resultats|does not exist|syntax|ssl|server closed|could not|fatal|errno|keyerror|attribute|typeerror/i;
+// Message compréhensible à la place d'une erreur technique (base de données, réseau, serveur).
+function lisible(statut, detail) {
+  const d = typeof detail === 'string' ? detail : '';
+  if (d && statut < 500 && !TECH.test(d)) return d;
+  if (statut === 404) return 'Aucune donnée disponible pour cette sélection.';
+  return 'Le service de données est momentanément indisponible. Réessayez dans quelques instants ; si le problème persiste, contactez l’administrateur de la plateforme.';
+}
+
 export async function api(chemin, { methode = 'GET', corps } = {}) {
   const r = await fetch(chemin, {
     method: methode, credentials: 'same-origin',
@@ -11,10 +20,10 @@ export async function api(chemin, { methode = 'GET', corps } = {}) {
     body: corps ? JSON.stringify(corps) : undefined,
   });
   if (!r.ok) {
-    let msg = `Erreur ${r.status}`;
+    let msg = lisible(r.status, '');
     try {
       const j = await r.json();
-      msg = typeof j.detail === 'string' ? j.detail : Array.isArray(j.detail) ? 'Valeurs invalides : vérifiez le formulaire.' : msg;
+      msg = Array.isArray(j.detail) ? 'Valeurs invalides : vérifiez le formulaire.' : lisible(r.status, j.detail);
     } catch { /* réponse non JSON */ }
     if (r.status === 401 && !chemin.endsWith('/api/connexion')) window.dispatchEvent(new CustomEvent('session-expiree'));
     throw new ErreurApi(r.status, msg);
@@ -80,6 +89,9 @@ const P = {
   billets: '<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/><path d="M6 10v4M18 10v4"/>',
   telephone: '<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/>',
   croix: '<path d="M18 6 6 18M6 6l12 12"/>',
+  cible: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
+  courbe: '<path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/>',
+  bouclier: '<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6l-8-3z"/><path d="M9 12l2 2 4-4"/>',
   maj: '<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>',
 };
 export const ico = (nom, t = 20) => `<svg width="${t}" height="${t}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[nom] || ''}</svg>`;

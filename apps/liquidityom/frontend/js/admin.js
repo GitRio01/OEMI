@@ -5,6 +5,7 @@ import {
   effetsHtml, couleurNiveau, couleurRisque,
 } from './ui.js';
 import { deconnexion } from './app.js';
+import { vuePriorite, vueZones, vueModeles, vueDonnees, sectionRuralDetail, nettoyerYeo } from './yeo.js';
 
 let racine, etat, reseau = null, carte = null;
 const filtres = { commune: '', type: '', niveau: '', recherche: '' };
@@ -13,7 +14,9 @@ const selection = new Set();
 const VUES = [
   ['reseau', 'Vue réseau', 'reseau'], ['localites', 'Localités', 'carte'], ['points', 'Points à risque', 'liste'],
   ['alertes', 'Alertes', 'cloche'], ['demandes', 'Demandes', 'boite'], ['reequilibrage', 'Rééquilibrage', 'fleches'],
-  ['rural', 'Zones agricoles', 'epi'], ['territoires', 'Territoires & villages', 'carte'], ['parametres', 'Paramètres', 'reglages'],
+  ['rural', 'Zones agricoles', 'epi'], ['priorite', 'Priorité IA', 'cible'], ['zones', 'Zones sous-desservies', 'carte'],
+  ['modeles', 'Modèles & évaluation', 'courbe'], ['donnees', 'Données & limites', 'bouclier'],
+  ['territoires', 'Territoires & villages', 'carte'], ['parametres', 'Paramètres', 'reglages'],
 ];
 const TYPES = ['Marché', 'Gare routière', 'Bureaux', 'Résidentiel'];
 
@@ -38,7 +41,8 @@ async function route() {
   try {
     if (['reseau', 'localites', 'points'].includes(vue) && !reseau) await chargerReseau(false);
     ({ reseau: vueReseau, localites: vueLocalites, points: vuePoints, alertes: vueAlertes, demandes: vueDemandes,
-      reequilibrage: vueReequilibrage, rural: vueRural, territoires: vueTerritoires, parametres: vueParametres }[vue] || vueReseau)();
+      reequilibrage: vueReequilibrage, rural: vueRural, priorite: () => vuePriorite(z), zones: () => vueZones(z),
+      modeles: () => vueModeles(z), donnees: () => vueDonnees(z), territoires: vueTerritoires, parametres: vueParametres }[vue] || vueReseau)();
   } catch (err) {
     z.innerHTML = `<div class="vide">${esc(err.message)}</div>`;
   }
@@ -51,6 +55,7 @@ async function chargerReseau(rafraichir = true) {
 
 function cadre(vue) {
   detruireGraphes();
+  nettoyerYeo();
   if (carte) { carte.remove(); carte = null; }
   const u = etat.utilisateur, nouv = reseau ? reseau.kpi.demandes_nouvelles : 0;
   const ref = reseau ? reseau.date_reference : etat.parametres.date_reference;
@@ -501,17 +506,24 @@ async function vueDemandes() {
 async function vueReequilibrage() {
   const z = racine.querySelector('#contenu');
   const h = Number(sessionStorage.getItem('reeq_h') || 1);
-  const recos = await api(`./api/admin/reequilibrage?horizon=${h}`);
+  const km = Number(sessionStorage.getItem('reeq_km') || 3), seuil = Number(sessionStorage.getItem('reeq_seuil') || 0.5);
+  const recos = await api(`./api/admin/reequilibrage?horizon=${h}&km=${km}&seuil_itl=${seuil}`);
   const ref = etat.parametres.date_reference;
   z.innerHTML = `<section class="carte">
     <div class="titre-section"><h2>Transferts de cash entre points voisins</h2><span class="espace"></span>
       <select class="select" id="r-hz">${[1, 2, 3, 4, 5, 6, 7].map((x) => `<option value="${x}" ${x === h ? 'selected' : ''}>J+${x}</option>`).join('')}</select></div>
-    <p class="muet" style="margin:0 0 12px">Pour chaque point en tension, le point voisin (moins de 3 km) disposant d’un excédent prévu. À défaut, le super-distributeur.</p>
+    <p class="muet" style="margin:0 0 12px">Pour chaque point en tension, le point voisin disposant d’un excédent prévu. À défaut, le super-distributeur.</p>
+    <div class="filtres" style="margin-bottom:12px">
+      <label class="muet petit" style="min-width:230px">Distance maximale : <b>${String(km).replace('.', ',')} km</b><input type="range" id="r-km" min="0.5" max="10" step="0.5" value="${km}" style="width:100%;accent-color:var(--orange)"></label>
+      <label class="muet petit" style="min-width:230px">Point en tension à partir de <b>${Math.round(seuil * 100)} %</b> de risque<input type="range" id="r-seuil" min="0.05" max="0.95" step="0.05" value="${seuil}" style="width:100%;accent-color:var(--orange)"></label>
+      <span class="muet petit">${recos.length} transfert(s) · ${fcfa(recos.reduce((a, r) => a + (r.montant_fcfa || 0), 0))} au total</span></div>
     <div class="table-wrap"><table class="tab"><thead><tr><th>Point en tension</th><th>Localité</th><th>Risque</th><th>Point donneur</th><th class="num">Distance</th><th class="num">Montant</th></tr></thead>
       <tbody>${recos.map((r) => `<tr><td><a href="#/point/${encodeURIComponent(r.point_en_tension)}"><b>${esc(r.point_en_tension)}</b></a></td><td>${esc(r.commune)}</td><td>${esc(pct(r.ITL))}</td>
         <td>${esc(r.point_donneur)}</td><td class="num">${r.distance_km != null ? `${esc(String(r.distance_km).replace('.', ','))} km` : '—'}</td><td class="num">${esc(fcfa(r.montant_fcfa))}</td></tr>`).join('')
         || `<tr><td colspan="6" class="vide">Aucun transfert nécessaire le ${esc(jourLong(ref))} + ${h} j.</td></tr>`}</tbody></table></div></section>`;
   z.querySelector('#r-hz').onchange = (e) => { sessionStorage.setItem('reeq_h', e.target.value); vueReequilibrage(); };
+  z.querySelector('#r-km').onchange = (e) => { sessionStorage.setItem('reeq_km', e.target.value); vueReequilibrage(); };
+  z.querySelector('#r-seuil').onchange = (e) => { sessionStorage.setItem('reeq_seuil', e.target.value); vueReequilibrage(); };
 }
 
 // ================================================================== zones agricoles
@@ -526,7 +538,9 @@ async function vueRural() {
     <section class="carte" style="padding:0"><div class="table-wrap"><table class="tab"><thead><tr><th>Localité</th><th>Zone</th><th>Filière</th><th>IPS max</th><th class="num">Besoin de liquidité prévu (période)</th></tr></thead>
       <tbody>${locs.map((l) => `<tr><td><b>${esc(l.localite)}</b></td><td>${esc(l.zone)}</td><td>${esc(l.filiere)}</td>
         <td><div class="ligne-flex"><div class="barre" style="width:110px"><span style="width:${Math.min(100, l.ips_max)}%"></span></div><b class="nombre">${esc(String(l.ips_max).replace('.', ','))}</b></div></td>
-        <td class="num">${esc(fcfa(l.besoin_total))}</td></tr>`).join('')}</tbody></table></div></section>`;
+        <td class="num">${esc(fcfa(l.besoin_total))}</td></tr>`).join('')}</tbody></table></div></section>
+    <div id="rural-detail" style="margin-top:16px"></div>`;
+  sectionRuralDetail(z.querySelector('#rural-detail'));
   const couleurs = ['#ff7900', '#000000', '#4bb4e6', '#32c832', '#a885d8', '#ffb400', '#cd3c14', '#8f8f8f'];
   graphe(z.querySelector('#g-ips'), {
     type: 'line',
@@ -555,7 +569,7 @@ function vueParametres() {
       <p>Pour chaque point et chaque jour de J+1 à J+7, le modèle XGBoost prévoit les retraits à partir du calendrier (paie, fêtes, marchés), du flux de population prévu et de l’historique du point.</p>
       <p>Le <b>risque de rupture</b> est la probabilité que les retraits dépassent les espèces disponibles le matin plus la moitié des dépôts du jour, calibrée sur des données de validation. À J+1, il utilise le solde réel du point (déclaré ou estimé). Les jours suivants, il suppose que le point repart de son fonds habituel.</p>
       <p>L’<b>autonomie</b> indique combien de jours le solde actuel tient sans aucun réapprovisionnement.</p>
-      <p class="muet petit">SMS : ${pa.sms === 'simulation' ? 'mode simulation (aucun envoi réel). Configurer SMS_FOURNISSEUR dans app_web/.env.' : esc(pa.sms)}</p></section></div>`;
+      <p class="muet petit">SMS : ${pa.sms === 'simulation' ? 'mode démonstration : aucun message n’est réellement envoyé.' : esc(pa.sms)}</p></section></div>`;
   const f = z.querySelector('#f-param');
   if (admin) f.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -598,7 +612,7 @@ function vueTerritoires() {
       sel.innerHTML = '<option value="">Toutes les sous-préfectures</option>' + r.sous_prefectures.map((n) => `<option ${terr.sp === n ? 'selected' : ''}>${esc(n)}</option>`).join('');
       afficher(r);
     } catch (err) {
-      corps.innerHTML = `<div class="message-erreur">${esc(err.message)}</div><p class="muet petit">Cet écran lit les données Flux Vision dans la base Neon (tables resultats.flux_estimations et localites_osm) : il faut que la plateforme y soit connectée.</p>`;
+      corps.innerHTML = `<div class="message-erreur">${esc(err.message)}</div><p class="muet petit">Les données de fréquentation Flux Vision ne sont pas disponibles pour le moment.</p>`;
     }
   };
   const afficher = (r) => {

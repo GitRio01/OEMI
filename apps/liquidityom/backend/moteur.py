@@ -267,9 +267,9 @@ class Moteur:
         df["jours_avant_rupture"] = df.jours_avant_rupture.astype("Int64")
         return df
 
-    def reequilibrage(self, ref: str, horizon: int = 1) -> list[dict]:
+    def reequilibrage(self, ref: str, horizon: int = 1, km: float = 3.0, seuil: float = 0.5) -> list[dict]:
         p = self.previsions(ref)
-        r = rebalancing(p[p.horizon == horizon])
+        r = rebalancing(p[p.horizon == horizon], max_km=km, itl_min=seuil)
         return json.loads(r.to_json(orient="records", force_ascii=False)) if len(r) else []
 
     def rural(self, ref: str, nb_semaines: int = 6) -> dict:

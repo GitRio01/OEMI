@@ -399,8 +399,9 @@ def traiter_demande(demande_id: int, t: TraitementIn, u: dict = Depends(S.orange
 
 
 @app.get("/api/admin/reequilibrage")
-def reequilibrage(horizon: int = Query(1, ge=1, le=7), u: dict = Depends(S.orange)):
-    recos = moteur().reequilibrage(date_reference(), horizon)
+def reequilibrage(horizon: int = Query(1, ge=1, le=7), km: float = Query(3.0, ge=0.5, le=10), seuil_itl: float = Query(0.5, ge=0.05, le=0.95),
+                  u: dict = Depends(S.orange)):
+    recos = moteur().reequilibrage(date_reference(), horizon, km, seuil_itl)
     return [r for r in recos if S.dans_perimetre(u, r["commune"])]
 
 

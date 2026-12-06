@@ -72,3 +72,12 @@ tr.click{cursor:pointer}tr.click:hover td,tr.on td{background:var(--orange-clair
 .etat{display:inline-block;padding:2px 8px;border-radius:10px;font-size:12px;font-weight:700;white-space:nowrap}.etat.ok{background:#dff5df;color:#1d6b1d}.etat.att{background:#fff0d6;color:#8a5200}.etat.ko{background:#fbe0d8;color:#a02a0a}
 @media print{.side,.bandeau-demo,.barre-haut,.filters,.tabs{display:none!important}.layout{display:block}.card{break-inside:avoid;box-shadow:none;border:1px solid #ddd}}
 .sources td,.sources th{white-space:normal}.sources td:first-child{min-width:230px}
+
+/* icônes vectorielles insérées dans le texte */
+.tab svg,.synth svg,.state svg,.nav svg,button svg{vertical-align:-3px;margin-right:6px;flex:none}.nav svg{margin-right:10px}
+
+/* espacement : aucun bloc ne déborde sur son voisin */
+.grid{gap:20px}.grid>*{min-width:0}.card{min-width:0;margin-bottom:20px}.grid>.card{margin-bottom:0}
+.table-wrap{max-width:100%;overflow:auto}.leaflet-container{position:relative;z-index:0}
+.state,.synth{margin-bottom:20px}.state.err{font-weight:400}.state.err b{font-weight:700}
+.page-h{margin-bottom:20px}

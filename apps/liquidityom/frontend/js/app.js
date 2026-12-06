@@ -10,7 +10,7 @@ async function demarrer() {
   try {
     etat.parametres = await api('./api/parametres');
   } catch {
-    app.innerHTML = '<div class="vide">Le serveur ne répond pas. Vérifiez qu’il est lancé.</div>';
+    app.innerHTML = '<div class="vide">Le service est momentanément indisponible. Réessayez dans quelques instants.</div>';
     return;
   }
   try {

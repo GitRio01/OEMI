@@ -54,3 +54,35 @@ def test_territoires_dans_liquidityom_reserve_aux_comptes_orange():
         assert cl.get("/liquidityom/api/admin/territoires").status_code == 401           # pas connecté
         cl.post("/liquidityom/api/connexion", json={"identifiant": "OM-ABJ-003", "mot_de_passe": "1234"})
         assert cl.get("/liquidityom/api/admin/territoires").status_code == 403           # un prestataire n'y a pas accès
+
+
+ROUTES_YEO = ["/api/admin/yeo/dates", "/api/admin/yeo/classement?jour=2026-10-01", "/api/admin/yeo/point/X", "/api/admin/yeo/facteurs?point_id=X&jour=2026-10-01",
+              "/api/admin/yeo/recommandations?jour=2026-10-01", "/api/admin/yeo/recommandations/dates", "/api/admin/yeo/ips-zones", "/api/admin/yeo/modele",
+              "/api/admin/zones-sous-desservies", "/api/admin/metrics", "/api/admin/rural-detail/tout", "/api/admin/rural-detail/rattachement"]
+
+
+def test_fonctions_liquidity_dans_liquidityom_reservees_aux_comptes_orange():
+    with TestClient(gateway.app) as cl:
+        for chemin in ROUTES_YEO:
+            assert cl.get("/liquidityom" + chemin).status_code == 401, chemin
+        cl.post("/liquidityom/api/connexion", json={"identifiant": "OM-ABJ-003", "mot_de_passe": "1234"})
+        for chemin in ROUTES_YEO:
+            assert cl.get("/liquidityom" + chemin).status_code == 403, chemin
+
+
+def test_fonctions_liquidity_deleguent_aux_donnees(monkeypatch):
+    appels = []
+
+    def faux_rows(sql, **kw):
+        appels.append(sql)
+        return []
+
+    monkeypatch.setattr(gateway.liq, "rows", faux_rows)
+    with TestClient(gateway.app) as cl:
+        cl.post("/liquidityom/api/connexion", json={"identifiant": "admin.orange", "mot_de_passe": "Orange2026!"})
+        r = cl.get("/liquidityom/api/admin/zones-sous-desservies?horizon=2")
+        assert r.status_code == 404                                                                  # rien en base : message clair, pas d'erreur 500
+        assert cl.get("/liquidityom/api/admin/yeo/classement?jour=2026-10-01").status_code == 404   # rien en base : message clair, pas d'erreur 500
+        assert appels
+        assert cl.get("/liquidityom/api/admin/reequilibrage?horizon=1&km=5&seuil_itl=0.3").status_code == 200
+        assert cl.get("/liquidityom/api/admin/reequilibrage?km=50").status_code == 422

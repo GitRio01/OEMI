@@ -1,6 +1,6 @@
 import React from "react";
 import { useApi, fmt, pct, day } from "../api.js";
-import { Card, Kpi, State, Synth } from "../ui.jsx";
+import { Card, Kpi, State, Synth, Icon } from "../ui.jsx";
 
 export default function Overview() {
   const o = useApi("/api/overview"), h = useApi("/api/health"), lm = useApi("/api/liquidity/metrics");
@@ -24,10 +24,9 @@ export default function Overview() {
       <Card title="Performance des modèles" sub="Jeu de test (données synthétiques)">
         <State s={lm}>{lm.data && <Perf m={lm.data} />}</State>
       </Card>
-      <Card title="Base connectée" sub="Tables visibles avec le compte actuel">
+      <Card title="Données disponibles" sub="Jeux de données alimentant les indicateurs">
         <State s={h}>{h.data && (
-          <p className="muted">Base <b>{h.data.base}</b> · {h.data.tables.length} tables
-            ({h.data.tables.filter((t) => t.schema === "resultats").length} dans <code>resultats</code>).</p>
+          <p className="muted">{h.data.tables.length} jeux de données disponibles, dont {h.data.tables.filter((t) => t.schema === "resultats").length} indicateurs calculés.</p>
         )}</State>
       </Card>
       <Synth>Les prévisions et scores (ITL, IPS) proviennent d'un monde simulé. Les données RGPH, OSM et WorldPop sont réelles.</Synth>

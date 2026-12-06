@@ -33,7 +33,7 @@ python -m pytest -q
 ## Structure
 - `backend/main.py` : routes `/api/flux/*`, `/api/overview`, `/api/health`. `backend/db.py` : connexion à Neon.
 - `frontend/src/pages/` : `Overview.jsx` et `Flux.jsx` (onglets : redressement, prévisions, IAE, territoires & villages, scénario métro, restitution Max it, gouvernance).
-- `maxit/` : l'application mobile Max it (conseiller IA Konan) de Bony, voir ci-dessous.
+- `maxit/` : l'application mobile Max it (conseiller IA Akissi) de Bony, voir ci-dessous.
 
 ## Max it (`maxit/`)
 Copie de la branche `AppMobileFluxVision` : `maxit/backend` (API de l'agent IA, port 8001) et `maxit/mobile` (application Expo). Son propre README est dans `maxit/README.md`.

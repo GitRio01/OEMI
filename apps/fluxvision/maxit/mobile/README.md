@@ -11,7 +11,7 @@ npx expo start --web    # version navigateur pour une démonstration sur écran
 | Écran | Contenu |
 |---|---|
 | Accueil | Accès au conseiller, services rapides, cartes des communes pilotes |
-| Conseiller IA | Conversation avec Konan : texte, notes vocales, choix de la commune et de la langue (FR / baoulé), cartes de verdict |
+| Conseiller IA | Conversation avec Akissi : texte, notes vocales, choix de la commune et de la langue (FR / baoulé), cartes de verdict |
 | Mes analyses | Historique des projets évalués |
 | Réglages | Adresse du serveur et test de connexion, réponses vocales, langue, effacement des données |
 

@@ -11,6 +11,8 @@ from datetime import date
 from pathlib import Path
 
 import pandas as pd
+import logging
+
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
@@ -33,8 +35,8 @@ def rows(sql: str, **params) -> list[dict]:
         with db.engine().connect() as c:
             df = pd.read_sql(text(sql), c, params=params)
     except (SQLAlchemyError, PandasDBError) as e:
-        msg = str(getattr(e, "orig", e) if isinstance(e, SQLAlchemyError) else e).splitlines()[-1][:300]
-        raise HTTPException(503, f"Données indisponibles : {msg}") from e
+        logging.getLogger("oemi").warning("Lecture des données impossible : %s", str(getattr(e, "orig", e)).splitlines()[-1][:300])   # détail réservé au journal serveur
+        raise HTTPException(503, "Les données sont momentanément indisponibles. Réessayez dans quelques instants.") from e
     for col in df.select_dtypes(include="datetime").columns:  # minuit partout -> date seule (AAAA-MM-JJ)
         if (df[col].dropna() == df[col].dropna().dt.normalize()).all():
             df[col] = df[col].dt.strftime("%Y-%m-%d")

@@ -45,11 +45,11 @@ export default function App() {
         <small>Orange Think Tank Challenge 2026</small>
       </aside>
       <div className="cadre">
-        <div className="bandeau-demo">Prototype sur données <b>simulées</b> · présences, SIM et transactions Orange Money simulées · agrégation H3, seuil de confidentialité de 50 personnes</div>
+        <div className="bandeau-demo">Prototype sur données <b>simulées</b> · présences, SIM et transactions Orange Money simulées · agrégation par zone, seuil de confidentialité de 50 personnes</div>
         <div className="barre-haut">
           <h1>{cur[2]}</h1>
           <span className="espace" />
-          <span className="ref">Données en lecture seule depuis <b>Neon</b> · Orange Think Tank Challenge 2026</span>
+          <span className="ref">Orange Think Tank Challenge 2026</span>
         </div>
         <main className="main"><Cur go={go} /></main>
       </div>
