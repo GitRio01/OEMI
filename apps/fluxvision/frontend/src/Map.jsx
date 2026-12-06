@@ -6,9 +6,9 @@ import { cellToBoundary } from "h3-js";
 export default function Map({ center = [7.5, -5.5], zoom = 6, layers = [], height = 480, onPick }) {
   const el = useRef(null), map = useRef(null), group = useRef(null);
   useEffect(() => {
-    map.current = L.map(el.current, { zoomControl: true, scrollWheelZoom: true }).setView(center, zoom);
-    L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
-      attribution: "© OpenStreetMap, © CARTO", maxZoom: 18,
+    map.current = L.map(el.current, { zoomControl: true, scrollWheelZoom: true, preferCanvas: true }).setView(center, zoom);
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {   // fond OpenStreetMap (le fond CARTO exige désormais une clé d'API)
+      attribution: "© OpenStreetMap", maxZoom: 18,
     }).addTo(map.current);
     group.current = L.layerGroup().addTo(map.current);
     return () => map.current.remove();

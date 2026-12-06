@@ -142,42 +142,66 @@ def flux_scenario(jour: date = date(2026, 9, 15), uplift: float = Query(0.15, ge
     }
 
 
+ABIDJAN = "ABIDJAN (communes)"
+
+
 @app.get("/api/flux/localites")
 def flux_localites(jour: date, sous_prefecture: str | None = None, type_lieu: str | None = None, q: str | None = None,
-                   rayon: float = Query(1.5, ge=0.3, le=5)):
-    """Villes et villages OSM autour d'Abidjan, rattachés à leur sous-préfecture, avec la fréquentation FluxVision de l'hexagone le plus proche
+                   rayon: float = Query(1.5, ge=0.3, le=5), zone: str = "pays"):
+    """Communes d'Abidjan + villes et villages OSM autour d'Abidjan, rattachés à leur sous-préfecture, avec la fréquentation FluxVision de l'hexagone le plus proche
     (dans `rayon` km). Les hexagones masqués (< 50 personnes) ne diffusent aucune valeur."""
     import numpy as np
 
     d = _flux_day(jour)
-    marge = 0.06  # ~6 km autour de l'emprise des hexagones
+    if zone == "abidjan":   # Abidjan et ~33 km autour de l'emprise des hexagones (Dabou, Grand-Bassam, Jacqueville…)
+        marge = 0.3
+        bb = (float(d.lat.min() - marge), float(d.lat.max() + marge), float(d.lon.min() - marge), float(d.lon.max() + marge))
+    else:                   # tout le pays : toutes les villes et villages OSM, les communes d'Abidjan en plus
+        bb = (4.0, 11.0, -9.0, -2.0)
     loc = pd.DataFrame(rows("SELECT osm_id, nom, type_lieu, population_osm, latitude AS lat, longitude AS lon, departement, sous_prefecture "
                             "FROM v_om_localites WHERE latitude BETWEEN :a AND :b AND longitude BETWEEN :c AND :e "
                             "AND (CAST(:t AS text) IS NULL OR type_lieu = :t) AND (CAST(:q AS text) IS NULL OR nom ILIKE '%' || :q || '%')",
-                            a=float(d.lat.min() - marge), b=float(d.lat.max() + marge), c=float(d.lon.min() - marge), e=float(d.lon.max() + marge),
+                            a=bb[0], b=bb[1], c=bb[2], e=bb[3],
                             t=type_lieu, q=q))
     sps = sorted(loc.sous_prefecture.dropna().unique().tolist()) if len(loc) else []
     if len(loc) and sous_prefecture:
         loc = loc[loc.sous_prefecture == sous_prefecture]
+    sp = []
+    if len(loc):
+        la, lo = np.radians(loc.lat.to_numpy())[:, None], np.radians(loc.lon.to_numpy())[:, None]
+        ha, ho = np.radians(d.lat.to_numpy())[None, :], np.radians(d.lon.to_numpy())[None, :]
+        a = np.sin((ha - la) / 2) ** 2 + np.cos(la) * np.cos(ha) * np.sin((ho - lo) / 2) ** 2
+        dist = 2 * 6371 * np.arcsin(np.sqrt(a))
+        i = dist.argmin(axis=1)
+        loc = loc.assign(dist_km=dist[np.arange(len(loc)), i].round(2), h3=d.h3.to_numpy()[i], commune=d.commune.to_numpy()[i],
+                         masque=d.masque_confidentialite.astype(bool).to_numpy()[i], presence=d.estim_recalibree.to_numpy()[i])
+        loc["couvert"] = loc.dist_km <= rayon
+        loc.loc[~loc.couvert, ["h3", "commune"]] = None
+        loc["presence"] = loc.presence.where(loc.couvert & ~loc.masque).round(0)
+        for name, g in loc.groupby("sous_prefecture"):
+            hx = g[g.couvert].h3.dropna().unique()
+            sub = d[d.h3.isin(hx) & ~d.masque_confidentialite.astype(bool)]
+            sp.append({"sous_prefecture": name, "n_localites": int(len(g)), "n_couvertes": int(g.couvert.sum()), "n_hexagones": int(len(hx)),
+                       "presence": float(sub.estim_recalibree.sum()), "residents": float(sub.residents_presents.sum()), "navetteurs": float(sub.navetteurs.sum()),
+                       "visiteurs": float(sub.visiteurs.sum())})
+    # Communes d'Abidjan : la zone FluxVision est urbaine, OSM n'y a presque aucun village. Chaque commune de la table de flux est ajoutée
+    # comme « lieu » de type commune (position = centre de ses hexagones, fréquentation = somme de ses hexagones non masqués).
+    if type_lieu in (None, "", "commune") and sous_prefecture in (None, "", ABIDJAN):
+        vis = d[~d.masque_confidentialite.astype(bool)]
+        g = d.groupby("commune")
+        com = pd.DataFrame({"nom": g.lat.mean().index, "lat": g.lat.mean().to_numpy(), "lon": g.lon.mean().to_numpy()})
+        com["presence"] = com.nom.map(vis.groupby("commune").estim_recalibree.sum()).round(0)
+        com["masque"] = com.presence.isna()
+        com = com[com.nom.str.contains(q, case=False, regex=False)] if q else com
+        if len(com):
+            com = com.assign(osm_id=None, type_lieu="commune", population_osm=None, sous_prefecture=ABIDJAN, commune=com.nom, dist_km=0.0, couvert=True)
+            loc = pd.concat([loc, com], ignore_index=True) if len(loc) else com
+            sps = sorted(set(sps) | {ABIDJAN})
+            sp.append({"sous_prefecture": ABIDJAN, "n_localites": int(len(com)), "n_couvertes": int(len(com)), "n_hexagones": int(d.h3.nunique()),
+                       "presence": float(vis.estim_recalibree.sum()), "residents": float(vis.residents_presents.sum()),
+                       "navetteurs": float(vis.navetteurs.sum()), "visiteurs": float(vis.visiteurs.sum())})
     if loc.empty:
         return {"sous_prefectures": sps, "localites": [], "resume": [], "rayon": rayon}
-    la, lo = np.radians(loc.lat.to_numpy())[:, None], np.radians(loc.lon.to_numpy())[:, None]
-    ha, ho = np.radians(d.lat.to_numpy())[None, :], np.radians(d.lon.to_numpy())[None, :]
-    a = np.sin((ha - la) / 2) ** 2 + np.cos(la) * np.cos(ha) * np.sin((ho - lo) / 2) ** 2
-    dist = 2 * 6371 * np.arcsin(np.sqrt(a))
-    i = dist.argmin(axis=1)
-    loc = loc.assign(dist_km=dist[np.arange(len(loc)), i].round(2), h3=d.h3.to_numpy()[i], commune=d.commune.to_numpy()[i],
-                     masque=d.masque_confidentialite.astype(bool).to_numpy()[i], presence=d.estim_recalibree.to_numpy()[i])
-    loc["couvert"] = loc.dist_km <= rayon
-    loc.loc[~loc.couvert, ["h3", "commune"]] = None
-    loc["presence"] = loc.presence.where(loc.couvert & ~loc.masque).round(0)
-    sp = []
-    for name, g in loc.groupby("sous_prefecture"):
-        hx = g[g.couvert].h3.dropna().unique()
-        sub = d[d.h3.isin(hx) & ~d.masque_confidentialite.astype(bool)]
-        sp.append({"sous_prefecture": name, "n_localites": int(len(g)), "n_couvertes": int(g.couvert.sum()), "n_hexagones": int(len(hx)),
-                   "presence": float(sub.estim_recalibree.sum()), "residents": float(sub.residents_presents.sum()), "navetteurs": float(sub.navetteurs.sum()),
-                   "visiteurs": float(sub.visiteurs.sum())})
     sp.sort(key=lambda r: -r["presence"])
     cols = ["osm_id", "nom", "type_lieu", "population_osm", "lat", "lon", "sous_prefecture", "commune", "dist_km", "couvert", "masque", "presence"]
     out = loc.sort_values(["couvert", "presence"], ascending=False)[cols]
@@ -232,6 +256,13 @@ def flux_maxit(commune: str):
 @app.get("/api/flux/metrics")
 def flux_metrics():
     return json.loads(one("SELECT contenu FROM resultats.flux_metrics")["contenu"])
+
+
+# ---------------------------------------------------------------- domaine 4 : économie locale, collectivité, validation
+from .economie import ROUTES as _ROUTES_ECONOMIE  # noqa: E402
+
+for _chemin, _f in _ROUTES_ECONOMIE:
+    app.add_api_route(_chemin, _f, methods=["GET"])
 
 
 # ---------------------------------------------------------------- interface

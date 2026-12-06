@@ -4,29 +4,27 @@ import { useApi, qs, fmt, fcfa, pct, day } from "../api.js";
 import { Card, Kpi, State, Select, Table, Synth, Slider, Chip, toCsv } from "../ui.jsx";
 import Map from "../Map.jsx";
 import MaxIt from "./MaxIt.jsx";
+import { EcoLocale, Collectivite, Validation } from "./Domaine4.jsx";
 
-const ORANGE = "#FF7900", BLUE = "#2E86C1", GREEN = "#3A9D5D", PURPLE = "#7A5CB8", GREY = "#9AA0AA";
+const ORANGE = "#FF7900", BLUE = "#1a7fb5", GREEN = "#32c832", PURPLE = "#7A5CB8", GREY = "#9AA0AA";
 const ramp = (x) => { const a = [255, 241, 229], b = [179, 71, 0]; x = Math.max(0, Math.min(1, x || 0));
   return `rgb(${a.map((c, i) => Math.round(c + (b[i] - c) * x)).join(",")})`; };
-const TABS = [["freq", "Fréquentation"], ["redr", "Redressement multi-SIM"], ["prev", "Prévision & anomalies"], ["eco", "Économie locale"],
-  ["terr", "Territoires & villages"], ["scen", "Scénario métro"], ["maxit", "Restitution Max it"], ["gouv", "Données & gouvernance"]];
 
-export default function Flux() {
-  const [tab, setTab] = useState("freq");
+/** Une fonctionnalité de Flux Vision par entrée du menu latéral : `onglet` = freq | redr | prev | eco | coll | terr | scen | maxit | valid | gouv. */
+export default function Flux({ onglet = "freq" }) {
   const dates = useApi("/api/flux/dates");
   return (
     <>
-      <div className="page-h"><h1>Flux Vision Adapté — Abidjan</h1><p className="muted">Intelligence territoriale : présence réelle estimée, activité économique, prévision, scénarios.</p></div>
-      <Synth>Données synthétiques : présences, SIM, transactions Orange Money et enquêtes sont simulées. Agrégation H3, seuil de confidentialité de 50 personnes, aucune donnée individuelle.</Synth>
-      <div className="tabs">{TABS.map(([k, l]) => <Chip key={k} on={tab === k} onClick={() => setTab(k)}>{l}</Chip>)}</div>
-      {tab === "freq" && <Freq dates={dates.data} />}
-      {tab === "terr" && <Terr dates={dates.data} />}
-      {tab === "redr" && <Redr />}
-      {tab === "prev" && <Prev />}
-      {tab === "eco" && <Eco />}
-      {tab === "scen" && <Scen />}
-      {tab === "maxit" && <MaxIt />}
-      {tab === "gouv" && <Gouv />}
+      {onglet === "freq" && <Freq dates={dates.data} />}
+      {onglet === "terr" && <Terr dates={dates.data} />}
+      {onglet === "redr" && <Redr />}
+      {onglet === "prev" && <Prev />}
+      {onglet === "eco" && <EcoLocale dates={dates.data} iae={<Eco />} />}
+      {onglet === "coll" && <Collectivite dates={dates.data} />}
+      {onglet === "valid" && <Validation />}
+      {onglet === "scen" && <Scen />}
+      {onglet === "maxit" && <MaxIt />}
+      {onglet === "gouv" && <Gouv />}
     </>
   );
 }
@@ -149,7 +147,7 @@ function Prev() {
               <Line dataKey="observe" name="Fréquentation estimée" stroke="#6B7280" dot={false} strokeWidth={2} />
               <Line dataKey="prevu" name="Prévision J+14" stroke={ORANGE} dot={false} strokeWidth={2} />
               <Line dataKey="naif" name="Naïf J-14" stroke={GREY} dot={false} strokeDasharray="5 4" />
-              <Scatter dataKey="alerte" name="Alerte" fill="#C0392B" />
+              <Scatter dataKey="alerte" name="Alerte" fill="#cd3c14" />
               <ReferenceLine x="2026-08-01" stroke={GREY} strokeDasharray="3 3" />
             </ComposedChart>
           </ResponsiveContainer>
@@ -176,7 +174,7 @@ function Eco() {
   const all = useMemo(() => [...new Set((iae.data || []).map((x) => x.commune))].sort(), [iae.data]);
   const serie = useMemo(() => { const by = {}; (iae.data || []).forEach((r) => { (by[r.mois] ||= { mois: r.mois })[r.commune] = r.iae; }); return Object.values(by); }, [iae.data]);
   const last = useMemo(() => { const d = iae.data || []; const m = d.length ? d[d.length - 1].mois : null; return d.filter((x) => x.mois === m).sort((a, b) => b.iae - a.iae); }, [iae.data]);
-  const colors = [ORANGE, GREEN, BLUE, PURPLE, "#C0392B", "#7F7F7F", "#E1B12C", "#16A085", "#8E44AD", "#2C3E50"];
+  const colors = [ORANGE, GREEN, BLUE, PURPLE, "#cd3c14", "#7F7F7F", "#ffb400", "#16A085", "#8E44AD", "#2C3E50"];
   return (
     <State s={iae}>
       <Card title="Indice d'Activité Économique (IAE) par commune" sub="Couche Orange Money agrégée, base 100 = moyenne nov. 2025 → janv. 2026">
@@ -204,7 +202,7 @@ function Scen() {
   const s = useApi("/api/flux/scenario?" + qs({ uplift: q.up, rayon: q.rad }));
   const layers = useMemo(() => s.data ? [
     { type: "hexes", data: s.data.hexagones, color: (d) => ramp(d.gain_presence / s.data.vmax), tip: (d) => `<b>${d.commune}</b><br>+${fmt(d.gain_presence)} pers./jour` },
-    { type: "circles", data: s.data.stations.map((x) => ({ ...x, lat: x.lat, lon: x.lon })), color: () => "#16181D", radius: () => 6, tip: (d) => `<b>Station ${d.station}</b>` },
+    { type: "circles", data: s.data.stations.map((x) => ({ ...x, lat: x.lat, lon: x.lon })), color: () => "#1a1a1a", radius: () => 6, tip: (d) => `<b>Station ${d.station}</b>` },
   ] : [], [s.data]);
   return (
     <>
@@ -257,20 +255,21 @@ function Gouv() {
 }
 
 
-const TCOL = { city: "#C0392B", town: "#E67E22", village: "#3A9D5D", hamlet: "#9AA0AA" };
-const TLAB = { city: "ville", town: "ville moyenne", village: "village", hamlet: "hameau" };
+const TCOL = { city: "#cd3c14", town: "#ff7900", village: "#32c832", hamlet: "#9AA0AA", commune: "#1F4E9C" };
+const TLAB = { city: "ville", town: "ville moyenne", village: "village", hamlet: "hameau", commune: "commune d'Abidjan" };
 
 function Terr({ dates }) {
-  const [jour, setJour] = useState("2026-09-15"), [spf, setSpf] = useState(""), [type, setType] = useState(""), [q, setQ] = useState(""), [rayon, setRayon] = useState(1.5);
+  const [jour, setJour] = useState("2026-09-15"), [spf, setSpf] = useState(""), [type, setType] = useState(""), [q, setQ] = useState(""), [rayon, setRayon] = useState(1.5), [zone, setZone] = useState("pays");
   useEffect(() => { if (dates && (jour < day(dates.min) || jour > day(dates.max))) setJour(day(dates.max)); }, [dates]);
-  const t = useApi(jour ? "/api/flux/localites?" + qs({ jour, sous_prefecture: spf, type_lieu: type, q, rayon }) : null);
+  const t = useApi(jour ? "/api/flux/localites?" + qs({ jour, sous_prefecture: spf, type_lieu: type, q, rayon, zone }) : null);
   const j = useApi(jour ? "/api/flux/jour?" + qs({ jour }) : null);
   const loc = t.data?.localites || [];
   const layers = useMemo(() => [
     { type: "hexes", data: j.data?.hexagones || [], color: (d) => ramp(d.estim_recalibree / (j.data?.vmax?.estim_recalibree || 1)),
       tip: (d) => `<b>${d.commune}</b><br>Personnes : ${fmt(d.estim_recalibree)}` },
-    { type: "circles", data: loc, color: (d) => TCOL[d.type_lieu], radius: (d) => (d.couvert ? 7 : 4),
-      tip: (d) => `<b>${d.nom}</b> (${TLAB[d.type_lieu]})<br>${d.sous_prefecture}<br>` + (d.couvert
+    { type: "circles", data: loc, color: (d) => TCOL[d.type_lieu], radius: (d) => (d.type_lieu === "commune" ? 10 : d.couvert ? 7 : 4),
+      tip: (d) => d.type_lieu === "commune" ? `<b>${d.nom}</b> (commune d'Abidjan)<br>` + (d.masque ? "Valeur masquée (< 50 personnes)" : `Fréquentation : ${fmt(d.presence)} personnes`)
+        : `<b>${d.nom}</b> (${TLAB[d.type_lieu]})<br>${d.sous_prefecture}<br>` + (d.couvert
         ? `Hexagone le plus proche : ${d.commune} (${d.dist_km} km)<br>` + (d.masque ? "Valeur masquée (< 50 personnes)" : `Fréquentation : ${fmt(d.presence)} personnes`)
         : `Hors couverture FluxVision (${d.dist_km} km)`) },
   ], [j.data, loc]);
@@ -281,14 +280,15 @@ function Terr({ dates }) {
     <>
       <div className="filters">
         <label className="field"><span>Jour</span><input type="date" value={jour} min={dates ? day(dates.min) : undefined} max={dates ? day(dates.max) : undefined} onChange={(e) => setJour(e.target.value)} /></label>
+        <Select label="Étendue" value={zone} onChange={setZone} options={[{ v: "pays", l: "Côte d'Ivoire entière" }, { v: "abidjan", l: "Abidjan et périphérie" }]} />
         <Select label="Sous-préfecture" value={spf} onChange={setSpf} options={[{ v: "", l: "Toutes" }, ...sps]} />
         <Select label="Type" value={type} onChange={setType} options={[{ v: "", l: "Tous" }, ...Object.entries(TLAB).map(([v, l]) => ({ v, l }))]} />
         <label className="field"><span>Recherche par nom</span><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="ex. Bingerville" /></label>
         <Slider label="Rayon de rattachement" value={rayon} min={0.3} max={5} step={0.1} onChange={setRayon} fmtv={(v) => v.toFixed(1) + " km"} />
       </div>
       <State s={t}>{t.data && (!sps.length ? (
-        <Card title="Villes et villages autour d'Abidjan">
-          <div className="state">Aucune localité OSM dans la zone couverte par FluxVision. Si la table n'est pas chargée : <code>python src/load_localites.py</code></div>
+        <Card title="Communes d'Abidjan, villes et villages">
+          <div className="state">Aucune commune ni localité dans la zone couverte par FluxVision. Si la table n'est pas chargée : <code>python src/load_localites.py</code></div>
         </Card>
       ) : (
         <>

@@ -1,7 +1,14 @@
 """La plateforme sert l'accueil et les deux applications sous leurs URL (sans base de données)."""
-from fastapi.testclient import TestClient
+import os
+import tempfile
+from pathlib import Path
 
-import gateway
+os.environ["OEMI_DB"] = str(Path(tempfile.mkdtemp()) / "test.sqlite3")   # base SQLite jetable pour Liquidity OM
+os.environ["OEMI_DEMO"] = "1"
+
+from fastapi.testclient import TestClient  # noqa: E402
+
+import gateway  # noqa: E402
 
 c = TestClient(gateway.app)
 
@@ -9,6 +16,8 @@ c = TestClient(gateway.app)
 def test_accueil_et_liens():
     r = c.get("/")
     assert r.status_code == 200 and 'href="fluxvision/"' in r.text and 'href="liquidity/"' in r.text
+    assert "accueil-assets/three.min.js" in r.text
+    assert c.get("/accueil-assets/three.min.js").status_code == 200      # scène 3D servie en local
 
 
 def test_les_deux_apps_ont_leur_url():
@@ -29,3 +38,19 @@ def test_routes_separees():
         return {r.path for r in app.routes}
     assert "/api/flux/jour" in chemins(gateway.fluxvision) and "/api/flux/jour" not in chemins(gateway.liquidity)
     assert "/api/liquidity/metrics" in chemins(gateway.liquidity) and "/api/liquidity/metrics" not in chemins(gateway.fluxvision)
+
+
+def test_liquidityom_sous_son_prefixe():
+    with TestClient(gateway.app) as cl:          # le démarrage de l'application montée (comptes, modèle) est déclenché ici
+        h = cl.get("/liquidityom/").text
+        assert "./static/js/app.js" in h
+        assert cl.get("/liquidityom/static/js/app.js").status_code == 200
+        r = cl.post("/liquidityom/api/connexion", json={"identifiant": "admin.orange", "mot_de_passe": "Orange2026!"})
+        assert r.status_code == 200 and r.json()["role"] == "admin"
+
+
+def test_territoires_dans_liquidityom_reserve_aux_comptes_orange():
+    with TestClient(gateway.app) as cl:
+        assert cl.get("/liquidityom/api/admin/territoires").status_code == 401           # pas connecté
+        cl.post("/liquidityom/api/connexion", json={"identifiant": "OM-ABJ-003", "mot_de_passe": "1234"})
+        assert cl.get("/liquidityom/api/admin/territoires").status_code == 403           # un prestataire n'y a pas accès

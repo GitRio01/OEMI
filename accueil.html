@@ -1,29 +1,281 @@
 <!doctype html>
 <html lang="fr">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>OEMI — Orange EcoMobility Intelligence</title>
 <style>
-:root{--orange:#FF7900;--bg:#F4F3F0;--ink:#16181D;--muted:#6B717C}
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 16px}
-.logo{background:#000;color:var(--orange);font-weight:800;padding:8px 12px;border-radius:6px;letter-spacing:1px}
-h1{font-size:26px;margin:16px 0 4px}p.sub{color:var(--muted);margin:0 0 28px;text-align:center}
-.cards{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));width:100%;max-width:760px}
-a.card{display:block;background:#fff;border:1px solid #E3E1DC;border-radius:12px;padding:22px;text-decoration:none;color:inherit;transition:.15s}
-a.card:hover{border-color:var(--orange);transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0,.08)}
-a.card b{display:block;font-size:18px;margin-bottom:6px}a.card span{color:var(--muted);font-size:14px;line-height:1.45}
-a.card i{display:inline-block;margin-top:14px;color:var(--orange);font-style:normal;font-weight:600;font-size:14px}
-small{margin-top:28px;color:var(--muted);text-align:center}
+:root{--orange:#ff7900;--noir:#000;--encre:#1a1a1a;--gris:#595959;--fond:#f4f4f4;--ligne:#e6e6e6;--rouge:#cd3c14;--vert:#32c832;--jaune:#ffb400}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--encre);background:var(--fond);-webkit-font-smoothing:antialiased;line-height:1.45}
+a{color:inherit}
+
+/* ---------- barre haute */
+.nav{position:fixed;inset:0 0 auto 0;z-index:20;display:flex;align-items:center;gap:22px;padding:14px 28px;background:linear-gradient(#000c,#0000);color:#fff}
+.nav .logo{background:var(--orange);color:#000;font-weight:800;letter-spacing:1px;padding:6px 10px;border-radius:5px}
+.nav b{font-size:15px}.nav small{color:#bbb;display:block;font-size:11.5px}
+.nav .sp{flex:1}
+.nav a.lien{color:#ddd;text-decoration:none;font-weight:700;font-size:14px}.nav a.lien:hover{color:var(--orange)}
+
+/* ---------- scène 3D */
+.hero{position:relative;min-height:100vh;background:radial-gradient(1200px 700px at 70% 55%,#2a1300 0%,#0a0500 45%,#000 100%);overflow:hidden;color:#fff}
+#scene{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hero .voile{position:absolute;inset:0;background:linear-gradient(90deg,#000d 0%,#000a 32%,#0000 62%);pointer-events:none}
+.hero .texte{position:relative;z-index:5;max-width:600px;padding:148px 28px 40px 48px}
+.eyebrow{color:var(--orange);font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:12.5px}
+.hero h1{font-size:clamp(34px,5vw,58px);line-height:1.04;margin:12px 0 18px}
+.hero h1 em{font-style:normal;color:var(--orange)}
+.hero p{font-size:17px;color:#d6d6d6;margin:0 0 14px;max-width:520px}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:6px;font-weight:700;text-decoration:none;border:2px solid #fff;color:#fff;min-height:44px}
+.btn:hover{background:#fff2}
+.btn.or{background:var(--orange);border-color:var(--orange);color:#000}.btn.or:hover{background:#e66d00;border-color:#e66d00}
+.hud{position:absolute;z-index:6;right:28px;top:84px;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+.chip{background:#000a;border:1px solid #ffffff33;border-radius:999px;padding:7px 14px;font-size:13px;backdrop-filter:blur(6px);display:flex;gap:8px;align-items:center;white-space:nowrap}
+.chip b{color:var(--orange)}
+.chip.alerte{border-color:#cd3c14aa}.chip.alerte b{color:#ff6a3d}
+.legende{position:absolute;z-index:6;left:48px;bottom:26px;right:28px;display:flex;gap:18px;flex-wrap:wrap;font-size:12.5px;color:#cfcfcf}
+.legende span{display:inline-flex;align-items:center;gap:7px}
+.legende i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.defiler{position:absolute;z-index:6;right:28px;bottom:22px;color:#bbb;font-size:12.5px;text-decoration:none}
+.defiler:hover{color:var(--orange)}
+.sansgl{display:none;position:absolute;inset:0;background:radial-gradient(circle at 70% 50%,#ff790033,#0000 55%)}
+
+/* ---------- sections */
+section.bloc{max-width:1160px;margin:0 auto;padding:64px 28px 8px}
+section.bloc h2{font-size:30px;margin:0 0 6px}
+section.bloc>p.sous{color:var(--gris);margin:0 0 26px;max-width:720px}
+.etapes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}.etapes.q{grid-template-columns:repeat(4,minmax(0,1fr))}.etapes.q .n{font-size:16px}
+.etape{background:#fff;border-radius:12px;padding:22px;box-shadow:0 1px 2px #0000000f,0 6px 20px #0000000d;border-top:4px solid var(--orange)}
+.etape .n{width:34px;height:34px;border-radius:50%;background:var(--noir);color:var(--orange);display:grid;place-items:center;font-weight:800;margin-bottom:12px}
+.etape h3{margin:0 0 6px;font-size:19px}.etape p{margin:0;color:var(--gris);font-size:14.5px}
+.etape ul{margin:10px 0 0;padding-left:18px;color:var(--gris);font-size:13.5px}
+.cartes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+a.carte{display:flex;flex-direction:column;background:#fff;border-radius:12px;padding:22px;text-decoration:none;box-shadow:0 1px 2px #0000000f,0 6px 20px #0000000d;border:2px solid transparent;transition:.18s}
+a.carte:hover{border-color:var(--orange);transform:translateY(-3px)}
+a.carte .ic{width:44px;height:44px;border-radius:10px;background:var(--noir);color:var(--orange);display:grid;place-items:center;margin-bottom:12px}
+a.carte b{font-size:18px;margin-bottom:6px}
+a.carte span{color:var(--gris);font-size:14px;flex:1}
+a.carte i{font-style:normal;color:var(--orange);font-weight:700;margin-top:14px;font-size:14px}
+footer{max-width:1160px;margin:0 auto;padding:40px 28px 46px;color:var(--gris);font-size:13px;text-align:center}
+@media(max-width:1100px){.etapes.q{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.etapes,.etapes.q,.cartes{grid-template-columns:1fr}.hero .texte{padding:170px 20px 20px}.hero .voile{background:linear-gradient(#000d,#000a 55%,#0004)}.legende{left:20px}.hud{top:68px;right:14px;left:14px;align-items:stretch}.hud .chip{font-size:12px}.nav{padding:12px 16px}.nav .lien{display:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
-<div class="logo">OEMI</div>
-<h1>Orange EcoMobility Intelligence</h1>
-<p class="sub">Choisissez une application. Les deux lisent la même base, en lecture seule.</p>
-<div class="cards">
-  <a class="card" href="fluxvision/"><b>⬢ Flux Vision</b><span>Fréquentation par hexagone H3, prévisions et anomalies, économie locale, territoires et villages, scénario métro, restitution Max it.</span><i>Ouvrir →</i></a>
-  <a class="card" href="liquidity/"><b>◈ Liquidité Orange Money</b><span>Points de vente, indice de tension de liquidité (ITL), indice de pression de service (IPS), rééquilibrage, zones sous-desservies.</span><i>Ouvrir →</i></a>
-</div>
-<small>Orange Think Tank Challenge 2026 · données synthétiques</small>
+
+<div class="nav"><span class="logo">OEMI</span><div><b>Orange EcoMobility Intelligence</b><small>Orange Think Tank Challenge 2026</small></div><span class="sp"></span>
+  <a class="lien" href="#probleme">Problématique</a><a class="lien" href="#responsable">IA responsable</a><a class="lien" href="#applications">Applications</a></div>
+
+<header class="hero" id="haut">
+  <canvas id="scene" aria-label="Scène 3D : une ville en hexagones dont la hauteur suit la population, des flux de personnes entre quartiers et centre, et des points Orange Money dont le stock de cash se vide"></canvas>
+  <div class="sansgl" id="sansgl"></div>
+  <div class="voile"></div>
+  <div class="hud">
+    <div class="chip" id="chip-phase">☀ <span><b>Journée</b> · tout le monde converge vers le centre</span></div>
+    <div class="chip alerte" id="chip-risque">⚠ <span><b id="n-risque">0</b> point(s) Orange Money en risque de rupture</span></div>
+  </div>
+  <div class="texte">
+    <div class="eyebrow">Domaine 4 · Économie locale · Abidjan · données simulées</div>
+    <h1>Où sont les gens ?<br>Où va <em>manquer le cash</em> ?</h1>
+    <p>La ville respire : le jour, les quartiers d’affaires se remplissent ; le soir, chacun repart vers ses quartiers. À chaque marée, la demande d’espèces se déplace avec la foule.</p>
+    <p>OEMI transforme les usages des clients Orange en <b>indicateurs fiables</b>, avec une <b>IA responsable</b>, pour aider les <b>commerçants, collectivités et entreprises</b> à piloter le développement local : où sont les gens, où l’activité Orange Money est forte, où il manque des points de service, où le cash va manquer.</p>
+    <div class="cta"><a class="btn or" href="fluxvision/">Ouvrir Flux Vision →</a><a class="btn" href="liquidityom/">Ouvrir Liquidity OM →</a></div>
+  </div>
+  <div class="legende">
+    <span><i style="background:linear-gradient(90deg,#ffd9b0,#ff7900,#b34700)"></i>hauteur = personnes présentes (hexagones H3)</span>
+    <span><i style="background:#ffd29a;border-radius:50%"></i>points lumineux = personnes en déplacement</span>
+    <span><i style="background:#32c832;border-radius:50%"></i><i style="background:#ffb400;border-radius:50%"></i><i style="background:#cd3c14;border-radius:50%"></i>anneau = niveau de cash d’un point Orange Money</span>
+  </div>
+  <a class="defiler" href="#probleme">Défiler ↓</a>
+</header>
+
+<section class="bloc" id="probleme">
+  <h2>De la donnée au développement local, en trois temps</h2>
+  <p class="sous">Les opérateurs voient des cartes SIM, pas des habitants ; les prestataires voient leur caisse, pas la ville. OEMI relie les deux.</p>
+  <div class="etapes">
+    <div class="etape"><div class="n">1</div><h3>Mesurer</h3><p>Redresser le comptage des SIM (un habitant peut en avoir plusieurs) pour estimer la présence réelle, hexagone par hexagone.</p><ul><li>fréquentation redressée, navetteurs, visiteurs</li><li>seuil de confidentialité : 50 personnes</li></ul></div>
+    <div class="etape"><div class="n">2</div><h3>Prévoir</h3><p>Anticiper les flux à 14 jours et le risque de rupture de cash de chaque point Orange Money sur les 7 prochains jours.</p><ul><li>paie, fêtes, jours de marché, saisons agricoles</li><li>modèle XGBoost entraîné sur l’historique</li></ul></div>
+    <div class="etape"><div class="n">3</div><h3>Agir</h3><p>Donner à chaque acteur local la vue dont il a besoin : le commerçant sait où s’installer, la collectivité où renforcer les services, le prestataire où le cash va manquer.</p><ul><li>économie locale, collectivité, alertes de rupture</li><li>Max it : conseiller en français, dioula, baoulé</li></ul></div>
+  </div>
+</section>
+
+<section class="bloc" id="responsable">
+  <h2>Une IA responsable, vérifiable</h2>
+  <p class="sous">Ce que la plateforme garantit déjà, et ce qu’elle ne prétend pas faire.</p>
+  <div class="etapes q">
+    <div class="etape"><div class="n">🔒</div><h3>Aucune donnée individuelle</h3><p>Tout est agrégé par hexagone (≈ 0,74 km²) ; aucune trajectoire ni identité.</p><ul><li>un hexagone de moins de 50 personnes n’est jamais affiché</li><li>filtre appliqué côté serveur</li></ul></div>
+    <div class="etape"><div class="n">🔍</div><h3>Méthodes lisibles</h3><p>Chaque indicateur affiche sa formule : poids, seuils et règles de besoin sont écrits à l’écran.</p><ul><li>scores relatifs, pas des montants promis</li><li>recommandations, jamais de décision automatique</li></ul></div>
+    <div class="etape"><div class="n">✔</div><h3>Indicateurs contrôlés</h3><p>Écran « Validation » : prévision vs observé, redressement vs référence, population vs recensement RGPH 2021 (ANStat).</p><ul><li>données publiques réelles listées avec leur licence</li><li>limites du monde simulé annoncées</li></ul></div>
+    <div class="etape"><div class="n">⚖</div><h3>Cadre légal et local</h3><p>Loi ivoirienne n° 2013-450 et autorisation de l’ARTCI ; modèles centralisés, données hébergées localement.</p><ul><li>base lue en lecture seule</li><li>données réelles Orange : accord écrit requis</li></ul></div>
+  </div>
+</section>
+
+<section class="bloc" id="applications">
+  <h2>Les applications</h2>
+  <p class="sous">Trois entrées sur la même base, en lecture seule. Chacune est autonome et a sa propre adresse.</p>
+  <div class="cartes">
+    <a class="carte" href="fluxvision/"><div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/><path d="M12 7v4M12 11l-6 6M12 11l6 6"/></svg></div>
+      <b>Flux Vision</b><span>Fréquentation par hexagone H3, redressement multi-SIM, prévisions et anomalies, économie locale (score d’activité, zones sous-équipées, opportunités commerçants), synthèse collectivité exportable, territoires et villages, validation des indicateurs, scénario métro, restitution Max it.</span><i>Ouvrir →</i></a>
+    <a class="carte" href="liquidityom/"><div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/><path d="M6 10v4M18 10v4"/></svg></div>
+      <b>Liquidity OM</b><span>Espace prestataire Orange Money (alertes de rupture, solde, demandes) et console Orange : réseau, alertes, rééquilibrage, zones agricoles, territoires.</span><i>Ouvrir →</i></a>
+    <a class="carte" href="liquidity/"><div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/></svg></div>
+      <b>Liquidité (indicateurs)</b><span>Indice de tension de liquidité (ITL) en ville, indice de potentiel saisonnier (IPS) en zone rurale, lus directement dans la base Neon.</span><i>Ouvrir →</i></a>
+  </div>
+</section>
+
+<footer>Orange Think Tank Challenge 2026 · données synthétiques : aucune donnée Orange réelle, aucune donnée individuelle.</footer>
+
+<script src="accueil-assets/three.min.js"></script>
+<script>
+(function () {
+  const canvas = document.getElementById('scene');
+  const reduit = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let renderer;
+  try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); }
+  catch (e) { document.getElementById('sansgl').style.display = 'block'; return; }
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setClearColor(0x000000, 0);
+
+  const scene = new THREE.Scene();
+  scene.fog = new THREE.FogExp2(0x070300, 0.022);
+  const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 200);
+
+  scene.add(new THREE.AmbientLight(0xffe6cc, 0.95));
+  const sun = new THREE.DirectionalLight(0xffffff, 0.8); sun.position.set(-8, 16, 6); scene.add(sun);
+  const glow = new THREE.PointLight(0xff7900, 2.6, 46); glow.position.set(0, 7, 0); scene.add(glow);
+
+  // ---- sol : disque sombre + anneaux (la ville vue d'en haut)
+  const sol = new THREE.Mesh(new THREE.CircleGeometry(30, 64), new THREE.MeshBasicMaterial({ color: 0x0b0602 }));
+  sol.rotation.x = -Math.PI / 2; sol.position.y = -0.02; scene.add(sol);
+  [8, 12, 17].forEach((r, i) => {
+    const a = new THREE.Mesh(new THREE.RingGeometry(r, r + 0.035, 128), new THREE.MeshBasicMaterial({ color: 0xff7900, transparent: true, opacity: 0.16 - i * 0.04, side: THREE.DoubleSide }));
+    a.rotation.x = -Math.PI / 2; a.position.y = 0.0; scene.add(a);
+  });
+
+  // ---- hexagones (grille H3 stylisée) : un prisme par cellule, hauteur = personnes présentes
+  const R = 9, TAILLE = 0.78, cellules = [];
+  for (let q = -R; q <= R; q++) for (let r = Math.max(-R, -q - R); r <= Math.min(R, -q + R); r++) {
+    const x = TAILLE * Math.sqrt(3) * (q + r / 2), z = TAILLE * 1.5 * r;
+    if (Math.hypot(x, z) <= R * TAILLE * 1.62) cellules.push({ x, z, bruit: Math.random() * 6.28, d: Math.hypot(x, z) });
+  }
+  const geo = new THREE.CylinderGeometry(TAILLE * 0.93, TAILLE * 0.93, 1, 6);
+  const mat = new THREE.MeshLambertMaterial({ color: 0xffffff });
+  const hex = new THREE.InstancedMesh(geo, mat, cellules.length);
+  hex.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  hex.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(cellules.length * 3), 3);
+  scene.add(hex);
+
+  // centres d'activité (jour) et quartiers résidentiels (nuit)
+  const travail = [[0, 0, 2.6, 1.0], [4.6, -3.2, 2.0, 0.7], [-5.2, 1.6, 2.2, 0.6], [1.0, 5.2, 1.8, 0.55]];
+  const maison = [[-7, -3, 2.6, 0.8], [6.6, 3.8, 2.6, 0.85], [-2.6, 7.2, 2.4, 0.7], [7, -5.6, 2.2, 0.6], [-6.4, 6.4, 2.0, 0.6], [3.2, -7.6, 2.0, 0.55]];
+  const champ = (set, x, z) => set.reduce((s, [cx, cz, w, h]) => s + h * Math.exp(-((x - cx) ** 2 + (z - cz) ** 2) / (2 * w * w)), 0);
+  const cA = new THREE.Color(0x3b1b06), cB = new THREE.Color(0xff7900), cC = new THREE.Color(0xffe0b0), tmp = new THREE.Color(), M = new THREE.Matrix4();
+  const q4 = new THREE.Quaternion(), p3 = new THREE.Vector3(), s3 = new THREE.Vector3();
+  function majHex(phase, t) {
+    cellules.forEach((c, i) => {
+      const pop = phase * champ(travail, c.x, c.z) + (1 - phase) * champ(maison, c.x, c.z);
+      const h = 0.12 + 3.9 * Math.min(pop, 1.25) + 0.09 * Math.sin(t * 1.3 + c.bruit);
+      p3.set(c.x, h / 2, c.z); s3.set(1, h, 1); M.compose(p3, q4, s3); hex.setMatrixAt(i, M);
+      const k = Math.min(h / 4.2, 1);
+      k < 0.5 ? tmp.copy(cA).lerp(cB, k * 2) : tmp.copy(cB).lerp(cC, (k - 0.5) * 2);
+      hex.setColorAt(i, tmp.multiplyScalar(0.8 + 0.5 * k));
+    });
+    hex.instanceMatrix.needsUpdate = true; hex.instanceColor.needsUpdate = true;
+  }
+
+  // ---- personnes en mouvement : des points lumineux qui montent vers le centre le jour, redescendent la nuit
+  const N = 640, dep = [], arr = [], dec = new Float32Array(N), vit = new Float32Array(N);
+  const tirer = (set) => { let tot = set.reduce((s, a) => s + a[3], 0), u = Math.random() * tot; for (const a of set) { u -= a[3]; if (u <= 0) return [a[0] + (Math.random() - .5) * a[2], a[1] + (Math.random() - .5) * a[2]]; } return [0, 0]; };
+  for (let i = 0; i < N; i++) { dep.push(tirer(maison)); arr.push(tirer(travail)); dec[i] = Math.random(); vit[i] = 0.7 + Math.random() * 0.6; }
+  const pos = new Float32Array(N * 3), col = new Float32Array(N * 3);
+  const gp = new THREE.BufferGeometry(); gp.setAttribute('position', new THREE.BufferAttribute(pos, 3)); gp.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  const sprite = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), d = g.createRadialGradient(32, 32, 0, 32, 32, 32); d.addColorStop(0, '#fff'); d.addColorStop(.35, '#ffb066'); d.addColorStop(1, 'rgba(255,121,0,0)'); g.fillStyle = d; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
+  const pts = new THREE.Points(gp, new THREE.PointsMaterial({ size: 0.62, map: sprite, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, sizeAttenuation: true }));
+  scene.add(pts);
+  const ease = (x) => x * x * (3 - 2 * x);
+  function majPersonnes(phase) {
+    for (let i = 0; i < N; i++) {
+      const u = ease(Math.min(Math.max(phase * 1.5 - dec[i] * 0.5, 0), 1));
+      const a = dep[i], b = arr[i];
+      const x = a[0] + (b[0] - a[0]) * u, z = a[1] + (b[1] - a[1]) * u;
+      const arc = Math.sin(u * Math.PI) * 2.2 * vit[i] + 0.25;
+      const h = 0.3 + 4.2 * Math.min(phase * champ(travail, x, z) + (1 - phase) * champ(maison, x, z), 1.2);
+      pos[i * 3] = x; pos[i * 3 + 1] = Math.max(arc, 0.2) + h * 0.55 * (u < .02 || u > .98 ? 1 : 0.15); pos[i * 3 + 2] = z;
+      const m = Math.sin(u * Math.PI); col[i * 3] = 1; col[i * 3 + 1] = 0.62 + 0.38 * m; col[i * 3 + 2] = 0.25 + 0.75 * m;
+    }
+    gp.attributes.position.needsUpdate = true; gp.attributes.color.needsUpdate = true;
+  }
+
+  // ---- points Orange Money : pilier + anneau de cash + pièces qui s'envolent quand le stock baisse
+  const HB = 5.6;                                                  // hauteur des balises : au-dessus des plus hauts hexagones
+  const agents = [[0.2, -1.2], [-4.4, -2.4], [4.0, 1.6], [2.2, 4.6], [-2.2, 3.6], [5.6, -4.4], [-6.2, 3.8]].map(([x, z], i) => {
+    const g = new THREE.Group(); g.position.set(x, 0, z);
+    const mat0 = (c, o) => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: o, depthWrite: false });
+    const mat = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, HB, 6), mat0(0xff9a40, 0.55)); mat.position.y = HB / 2; g.add(mat);
+    const tete = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.5, 0.5), new THREE.MeshBasicMaterial({ color: 0xff7900 })); tete.position.y = HB; g.add(tete);
+    const anneau = new THREE.Mesh(new THREE.TorusGeometry(0.85, 0.07, 10, 56), new THREE.MeshBasicMaterial({ color: 0x32c832 }));
+    anneau.rotation.x = Math.PI / 2; anneau.position.y = HB; g.add(anneau);
+    const faisceau = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 7, 8, 1, true), new THREE.MeshBasicMaterial({ color: 0xff3b14, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }));
+    faisceau.position.y = HB + 3.5; g.add(faisceau);
+    const pieces = [];
+    for (let k = 0; k < 5; k++) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.06, 22), new THREE.MeshBasicMaterial({ color: 0xffc34d })); g.add(p); pieces.push(p); }
+    scene.add(g);
+    return { g, anneau, faisceau, tete, pieces, ph: i * 1.9 + 0.6, niveau: 1 };
+  });
+  const vert = new THREE.Color(0x32c832), jaune = new THREE.Color(0xffb400), rouge = new THREE.Color(0xff3b14);
+  const nRisque = document.getElementById('n-risque'), chipPhase = document.getElementById('chip-phase').querySelector('span');
+  let dernierN = -1, dernierJour = null;
+  function majAgents(t, phase) {
+    let risque = 0;
+    agents.forEach((a) => {
+      // le niveau de cash chute (retraits) puis se recharge ; plus vite quand la ville est pleine
+      const s = (t * 0.13 + a.ph * 0.37) % 1;
+      a.niveau = s < 0.78 ? 1 - 0.95 * (s / 0.78) ** 1.15 : 0.05 + 0.95 * ((s - 0.78) / 0.22);
+      const n = a.niveau, c = n > 0.5 ? vert.clone().lerp(jaune, (1 - n) * 2) : jaune.clone().lerp(rouge, (0.5 - n) * 2);
+      a.anneau.material.color.copy(c);
+      const critique = n < 0.22 && s < 0.78; if (critique) risque++;
+      const pulse = critique ? 1 + 0.25 * Math.sin(t * 8) : 1;
+      a.anneau.scale.set(pulse, pulse, pulse);
+      a.faisceau.material.opacity = critique ? 0.22 + 0.15 * Math.sin(t * 8) : 0;
+      a.tete.material.color.copy(critique ? rouge : new THREE.Color(0xff7900));
+      a.pieces.forEach((p, k) => {
+        const vis = k < Math.ceil(n * 5 - 0.001);
+        p.visible = vis; const ang = t * 1.6 + k * 1.256;
+        p.position.set(Math.cos(ang) * 0.85, HB + 0.7 + 0.2 * Math.sin(t * 2 + k), Math.sin(ang) * 0.85); p.rotation.x = t * 2 + k;
+      });
+    });
+    if (risque !== dernierN) { nRisque.textContent = risque; dernierN = risque; }
+    const jour = phase > 0.5; if (jour !== dernierJour) { dernierJour = jour; chipPhase.innerHTML = jour ? '<b>Journée</b> · tout le monde converge vers le centre' : '<b>Soir</b> · retour vers les quartiers résidentiels'; chipPhase.parentNode.firstChild.nodeValue = jour ? '☀ ' : '☾ '; }
+  }
+
+  // ---- caméra : orbite lente + léger effet de parallaxe à la souris
+  let sx = 0, sy = 0, cx = 0, cy = 0;
+  window.addEventListener('pointermove', (e) => { sx = e.clientX / innerWidth - 0.5; sy = e.clientY / innerHeight - 0.5; }, { passive: true });
+  function cadrer() {
+    const h = canvas.clientHeight || innerHeight, w = canvas.clientWidth || innerWidth;
+    renderer.setSize(w, h, false); camera.aspect = w / h;
+    if (w > 900) camera.setViewOffset(w, h, -w * 0.2, 0, w, h); else camera.clearViewOffset();   // la scène occupe la droite, le texte la gauche
+    camera.updateProjectionMatrix();
+  }
+  addEventListener('resize', cadrer); cadrer();
+
+  let t0 = performance.now(), visible = true;
+  new IntersectionObserver((e) => { visible = e[0].isIntersecting; if (visible && !reduit) boucle(); }).observe(document.getElementById('haut'));
+  function image(t) {
+    const phase = 0.5 + 0.5 * Math.sin(t * 0.32 - 1.2);          // 0 = nuit, 1 = jour
+    majHex(phase, t); majPersonnes(phase); majAgents(t, phase);
+    const ang = reduit ? 0.6 : t * 0.07 + 0.5; cx += (sx - cx) * 0.04; cy += (sy - cy) * 0.04;
+    const portrait = camera.aspect < 1, rayon = portrait ? 36 : 29, haut = portrait ? 20 : 16;
+    camera.position.set(Math.sin(ang + cx * 0.8) * rayon, haut - cy * 4, Math.cos(ang + cx * 0.8) * rayon);
+    camera.lookAt(0, 1.2, 0);
+    renderer.render(scene, camera);
+  }
+  function boucle() { if (!visible) return; image((performance.now() - t0) / 1000); requestAnimationFrame(boucle); }
+  if (reduit) image(2.6); else boucle();
+})();
+</script>
 </body>
 </html>

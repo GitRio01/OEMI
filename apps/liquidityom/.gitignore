@@ -1,0 +1,4 @@
+.env
+donnees_app/
+__pycache__/
+.pytest_cache/
