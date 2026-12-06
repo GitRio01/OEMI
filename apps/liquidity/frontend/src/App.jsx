@@ -1,16 +1,18 @@
 import React, { useState } from "react";
 import Overview from "./pages/Overview.jsx";
 import Liquidity from "./pages/Liquidity.jsx";
+import Priorite from "./pages/Priorite.jsx";
 
 const PAGES = [
+  ["priorite", "▲", "Priorité & rééquilibrage", Priorite],           // modèle de Yeo : référence
   ["overview", "◉", "Vue d'ensemble", Overview],
-  ["liquidity", "◈", "Liquidité OM (ITL · IPS)", Liquidity],
+  ["liquidity", "◈", "Ancienne version (modèle de Bony)", Liquidity],
 ];
 
 const SOUS_PLATEFORME = /^\/(liquidity|fluxvision)(\/|$)/.test(location.pathname);   // false si l'application tourne seule
 
 export default function App() {
-  const [page, setPage] = useState(() => location.hash.slice(1) || "overview");
+  const [page, setPage] = useState(() => location.hash.slice(1) || "priorite");
   const go = (p) => { setPage(p); location.hash = p; scrollTo(0, 0); };
   const Cur = (PAGES.find((p) => p[0] === page) || PAGES[0])[3];
   return (

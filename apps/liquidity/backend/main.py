@@ -258,6 +258,74 @@ def _km(lat1, lon1, lat2, lon2):
     return 12742 * np.arcsin(np.sqrt(a))
 
 
+# ---------------------------------------------------------------- priorité, IPS par zone et recommandations (modèle de Yeo = référence)
+# Tables chargées par src/load_yeo_resultats.py. Toutes les lignes sont SYNTHETIC : positions fictives, transactions simulées.
+@app.get("/api/liquidity/priorite/dates")
+def prio_dates():
+    """Période couverte, horizons, zones et nombre de points du modèle."""
+    r = one("SELECT MIN(date)::date AS min, MAX(date)::date AS max, COUNT(DISTINCT point_id) AS points, MAX(status) AS statut, "
+            "MAX(data_version) AS version FROM resultats.liquidity_priorite")
+    r["horizons"] = [x["h"] for x in rows("SELECT DISTINCT horizon_days AS h FROM resultats.liquidity_priorite ORDER BY 1")]
+    r["zones"] = [x["z"] for x in rows("SELECT DISTINCT zone AS z FROM resultats.liquidity_priorite ORDER BY 1")]
+    return r
+
+
+@app.get("/api/liquidity/priorite/classement")
+def prio_classement(jour: date, horizon: int = Query(1, ge=1, le=7), zone: str | None = None, limit: int = Query(200, le=500)):
+    """Points classés par priorité pour une date et un horizon (ITL 60 % · IPS 20 % · exposition 20 %)."""
+    r = rows("SELECT point_id, zone, mode, point_type, commune, lat, lon, p_rupture, itl_pct, score_itl, score_ips, score_exp, "
+             "volume_habituel_fcfa_j, priority_score, priority_rank, priority_level, itl_level, alert_itl, completude, composition_score, "
+             "facteurs_itl_hausse, facteurs_itl_baisse, donnees_manquantes, observed_rupture, unmet_volume_fcfa, positions "
+             "FROM resultats.liquidity_priorite WHERE date = :j AND horizon_days = :h AND (CAST(:z AS text) IS NULL OR zone = :z) "
+             "ORDER BY priority_rank LIMIT :l", j=jour, h=horizon, z=zone, l=limit)
+    if not r:
+        raise HTTPException(404, "Aucune priorité pour cette date et cet horizon")
+    return r
+
+
+@app.get("/api/liquidity/priorite/point/{point_id}")
+def prio_point(point_id: str, horizon: int = Query(1, ge=1, le=7)):
+    """Évolution de la probabilité de rupture et de la priorité d'un point, avec la rupture réellement observée (jeu simulé)."""
+    s = rows("SELECT date, p_rupture, priority_score, priority_rank, itl_level, observed_rupture FROM resultats.liquidity_priorite "
+             "WHERE point_id = :p AND horizon_days = :h ORDER BY date", p=point_id, h=horizon)
+    if not s:
+        raise HTTPException(404, "Point inconnu ou sans prévision sur cet horizon")
+    return {"point_id": point_id, "serie": s}
+
+
+@app.get("/api/liquidity/priorite/facteurs")
+def prio_facteurs(point_id: str, jour: date, horizon: int = Query(1, ge=1, le=7)):
+    """Facteurs qui font monter ou baisser la probabilité de rupture (contributions TreeSHAP, en points de probabilité)."""
+    return rows("SELECT sens, rang, libelle, valeur, effet_points_proba FROM resultats.liquidity_itl_facteurs "
+                "WHERE point_id = :p AND date = :j AND horizon_days = :h ORDER BY sens, rang", p=point_id, j=jour, h=horizon)
+
+
+@app.get("/api/liquidity/priorite/recommandations")
+def prio_recommandations(jour: date, horizon: int = Query(1, ge=1, le=7)):
+    """Rééquilibrages proposés : receveur en risque, donneur voisin excédentaire, montant, distance et commission indicative."""
+    return rows("SELECT action, kind, zone, mode, recipient, recipient_p, recipient_rank, donor, donor_p, donor_ips, distance_km, amount_fcfa, "
+                "need_fcfa, volume_evite_fcfa, commission_min_fcfa, commission_max_fcfa, justification, reserves, origine "
+                "FROM resultats.liquidity_recommandations WHERE date = :j AND horizon_days = :h ORDER BY recipient_rank, donor", j=jour, h=horizon)
+
+
+@app.get("/api/liquidity/priorite/recommandations/dates")
+def prio_reco_dates():
+    return rows("SELECT date::date AS date, COUNT(*) AS n, MAX(origine) AS origine FROM resultats.liquidity_recommandations GROUP BY date ORDER BY date DESC")
+
+
+@app.get("/api/liquidity/ips-zones")
+def ips_zones():
+    """IPS hebdomadaire des zones rurales (Korhogo, San-Pédro, Soubré) avec les critères disponibles et ceux qui manquent."""
+    return rows('SELECT zone, week_start::date AS semaine, ips, niveau, completude, raw_C1, score_C1, raw_C2, score_C2, facteurs_favorables, '
+                'facteurs_defavorables, donnees_manquantes FROM resultats.liquidity_ips_zones ORDER BY zone, week_start')
+
+
+@app.get("/api/liquidity/modele")
+def modele():
+    """Versions, poids, paramètres et fiches de scoring et de recommandation."""
+    return {r["nom"]: r["contenu"] for r in rows("SELECT nom, contenu FROM resultats.liquidity_modele_meta")}
+
+
 # ---------------------------------------------------------------- interface
 if DIST.exists():
     app.mount("/assets", StaticFiles(directory=DIST / "assets"), name="assets")
