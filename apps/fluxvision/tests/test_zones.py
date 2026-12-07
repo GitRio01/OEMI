@@ -14,7 +14,8 @@ def _base(monkeypatch):
 
 def test_routes_enregistrees():
     chemins = {r.path for r in main.app.routes}
-    assert {"/api/ipet", "/api/zones/indicateurs", "/api/zones/serie", "/api/zones/metriques"} <= chemins
+    assert {"/api/ipet", "/api/metiers", "/api/metiers/zones", "/api/implantation", "/api/implantation/familles"} <= chemins
+    assert not any(p.startswith("/api/zones") for p in chemins)
 
 
 def test_ipet_vide_renvoie_mesures_brutes(monkeypatch):
@@ -41,16 +42,35 @@ def test_ipet_calcule(monkeypatch):
     assert j["calcule"] is True and j["unites"][0]["rang"] == 1 and j["poids"][0]["dimension"] == "demographie"
 
 
-def test_serie_zone_inconnue_404(monkeypatch):
-    monkeypatch.setattr(main, "rows", lambda sql, **p: [])
-    assert TestClient(main.app).get("/api/zones/serie", params={"zone_code": "X"}).status_code == 404
-
-
-def test_zones_base_absente_503(monkeypatch):
+def test_base_absente_503(monkeypatch):
     _base(monkeypatch)
-    assert TestClient(main.app).get("/api/zones/indicateurs").status_code == 503
+    assert TestClient(main.app).get("/api/metiers").status_code == 503
     assert TestClient(main.app).get("/api/ipet").status_code == 503
 
 
 def test_borne():
     assert zones._borne(5000, 1, 600) == 600 and zones._borne(-3, 1, 600) == 1
+
+
+def test_metiers_route(monkeypatch):
+    monkeypatch.setattr(main, "rows", lambda sql, **p: [{"famille": "alimentation", "metier": "convenience", "n": 3}])
+    j = TestClient(main.app).get("/api/metiers", params={"zone_code": "CI-ABJ-ABOBO"}).json()
+    assert j["zone_code"] == "CI-ABJ-ABOBO" and j["metiers"][0]["n"] == 3
+
+
+def test_implantation_par_zone_et_par_famille(monkeypatch):
+    vus = []
+    def faux_rows(sql, **p):
+        vus.append(p)
+        return [{"famille": "sante", "potentiel": 80.0, "niveau": "fort"}]
+    monkeypatch.setattr(main, "rows", faux_rows)
+    c = TestClient(main.app)
+    j = c.get("/api/implantation", params={"zone_code": "CI-ABJ-ABOBO"}).json()
+    assert j["resultats"][0]["niveau"] == "fort" and vus[-1] == {"z": "CI-ABJ-ABOBO"} and "rentabilité" in j["note"]
+    c.get("/api/implantation", params={"famille": "sante"})
+    assert vus[-1] == {"f": "sante"}
+
+
+def test_implantation_sans_parametre_422(monkeypatch):
+    monkeypatch.setattr(main, "rows", lambda sql, **p: [])
+    assert TestClient(main.app).get("/api/implantation").status_code == 422

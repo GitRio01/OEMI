@@ -5,6 +5,7 @@ import { Card, Kpi, State, Select, Table, Synth, Slider, Chip, toCsv, Icon } fro
 import Map from "../Map.jsx";
 import MaxIt from "./MaxIt.jsx";
 import Potentiel from "./Potentiel.jsx";
+import Implantation from "./Implantation.jsx";
 import { EcoLocale, Collectivite, Validation } from "./Domaine4.jsx";
 
 const ORANGE = "#FF7900", BLUE = "#1a7fb5", GREEN = "#32c832", PURPLE = "#7A5CB8", GREY = "#9AA0AA";
@@ -18,7 +19,8 @@ export default function Flux({ onglet = "freq" }) {
     <>
       {onglet === "freq" && <Freq dates={dates.data} />}
       {onglet === "terr" && <Terr dates={dates.data} />}
-      {(onglet === "ipet" || onglet === "zones") && <Potentiel onglet={onglet} />}
+      {onglet === "ipet" && <Potentiel />}
+      {onglet === "implantation" && <Implantation />}
       {onglet === "redr" && <Redr />}
       {onglet === "prev" && <Prev />}
       {onglet === "eco" && <EcoLocale dates={dates.data} iae={<Eco />} />}

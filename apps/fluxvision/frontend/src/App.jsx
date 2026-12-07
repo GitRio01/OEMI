@@ -14,7 +14,7 @@ const PAGES = [
   ["coll", "mairie", "Collectivité", section("coll")],
   ["terr", "carte", "Territoires & villages", section("terr")],
   ["ipet", "courbe", "Potentiel territorial (IPET)", section("ipet")],
-  ["zones", "carte", "Zones de 2 km", section("zones")],
+  ["implantation", "carte", "Où s'implanter ?", section("implantation")],
   ["scen", "metro", "Scénario métro", section("scen")],
   ["maxit", "telephone", "Restitution Max it", section("maxit")],
   ["valid", "courbe", "Validation des indicateurs", section("valid")],

@@ -2,11 +2,10 @@
 
   resultats.flux_ipet (+ flux_ipet_parametres)   scores IPET par sous-préfecture, calculés par le modèle
   mv_ipet_sources                                 mesures brutes des 5 dimensions (repli tant que flux_ipet est vide)
-  resultats.flux_frequentation_zone               fréquentation observée / prévue par carreau de 2 km
-  v_frequentation_indicateurs, v_previsions_courantes, v_zone_contexte_carreau   vues dérivées
+  v_lieux_metiers                                 lieux (OSM + portail data.gouv.ci) regroupés par famille de métiers
+  v_potentiel_activite                            potentiel d'implantation par zone et famille de métiers (score d'espace de marché)
 
-Les carreaux (zones_geographiques, zone_level = 'CARREAU') ne sont pas les hexagones H3 : ils ont leur propre série.
-Toutes les données de fréquentation sont synthétiques (est_synthetique) ; ce statut est renvoyé tel quel.
+Les données d'activité sont synthétiques ; ce statut est renvoyé tel quel.
 """
 from __future__ import annotations
 
@@ -51,38 +50,49 @@ def ipet_departements():
     return m.rows("SELECT departement, count(*) AS n FROM mv_ipet_sources GROUP BY 1 ORDER BY 1")
 
 
-# ------------------------------------------------------------------ zones (carreaux 2 km)
-def zones_indicateurs():
-    """Un carreau par ligne : fréquentation moyenne 90 j, croissance annuelle, scores, contexte OSM."""
-    from . import main as m          # import tardif : main.py inclut ce routeur
-    return {"zones": m.rows(
-        "SELECT i.zone_code, i.commune, i.type_zone, i.frequentation_moy_jour, i.croissance_yoy_pct, "
-        "i.score_frequentation_0_100, i.score_dynamique_0_100, i.fenetre_fin, c.surface_km2, c.nb_lieux_osm, c.nb_supermarches, c.nb_arrets_transport, "
-        "ST_Y(ST_PointOnSurface(z.geom)) AS lat, ST_X(ST_PointOnSurface(z.geom)) AS lon "
-        "FROM v_frequentation_indicateurs i JOIN v_zone_contexte_carreau c USING (zone_code) "
-        "JOIN zones_geographiques z USING (zone_code) ORDER BY i.frequentation_moy_jour DESC"),
-        "synthetique": True}
+# ------------------------------------------------------------------ métiers par zone (vue v_lieux_metiers)
+def metiers(zone_code: str = ""):
+    """Activités par famille de métiers (vue v_lieux_metiers : OSM + portail data.gouv.ci).
+    Avec `zone_code` (commune ou sous-préfecture d'Abidjan) : lieux situés dans son contour ; sans : total par famille et par source."""
+    from . import main as m
+    if zone_code:
+        f = m.rows("SELECT l.famille, l.metier, count(*) AS n FROM v_lieux_metiers l JOIN zones_geographiques z ON z.zone_code = :z "
+                   "AND ST_Within(l.geom, z.geom) GROUP BY 1, 2 ORDER BY 3 DESC", z=zone_code)
+    else:
+        f = m.rows("SELECT famille, source_lieu, count(*) AS n FROM v_lieux_metiers GROUP BY 1, 2 ORDER BY 3 DESC")
+    return {"zone_code": zone_code or None, "metiers": f,
+            "note": "Lieux OpenStreetMap et petits commerces du portail data.gouv.ci : recensement partiel, hors secteur informel non référencé."}
 
 
-def zone_serie(zone_code: str, jours: int = 180):
-    """Série observée des derniers jours + prévision courante (intervalle 80 %) d'un carreau."""
-    from . import main as m          # import tardif : main.py inclut ce routeur
-    jours = _borne(jours, 7, 730)
-    obs = m.rows("SELECT date, frequentation FROM resultats.flux_frequentation_zone WHERE zone_code = :z AND nature = 'OBSERVE' "
-                 "AND date > (SELECT max(date) FROM resultats.flux_frequentation_zone WHERE nature = 'OBSERVE') - :j ORDER BY date", z=zone_code, j=jours)
-    if not obs:
-        raise HTTPException(404, "Aucune donnée pour cette zone.")
-    prev = m.rows("SELECT date_prevue AS date, valeur_prevue, borne_basse, borne_haute, modele FROM v_previsions_courantes "
-                  "WHERE zone_code = :z ORDER BY date_prevue", z=zone_code)
-    return {"zone_code": zone_code, "observe": obs, "prevu": prev, "synthetique": True}
+def metiers_zones():
+    from . import main as m
+    return m.rows("SELECT zone_code, commune, zone_level FROM zones_geographiques WHERE zone_level IN ('COMMUNE','SOUS_PREFECTURE') AND geom IS NOT NULL ORDER BY commune")
 
 
-def zone_metriques():
-    from . import main as m          # import tardif : main.py inclut ce routeur
-    r = m.one("SELECT contenu FROM resultats.flux_metrics")
-    import json
-    return json.loads(r["contenu"]).get("frequentation_zone", {})
+# ------------------------------------------------------------------ potentiel d'implantation (vue v_potentiel_activite)
+_NOTE_IMPL = ("Score d'espace de marché : compare les lieux recensés à ceux que la population et l'usage de la zone laissent attendre. "
+              "Ce n'est pas une prévision de rentabilité. Zones « PARTIELLE » : recensement insuffisant, potentiel probablement surestimé, classées après les autres.")
 
 
-ROUTES = [("/api/ipet", ipet), ("/api/ipet/departements", ipet_departements), ("/api/zones/indicateurs", zones_indicateurs),
-          ("/api/zones/serie", zone_serie), ("/api/zones/metriques", zone_metriques)]
+def implantation(zone_code: str = "", famille: str = "", limite: int = 50):
+    """Deux lectures de v_potentiel_activite : `zone_code` -> activités à fort potentiel dans la zone ; `famille` -> meilleures zones pour cette activité."""
+    from . import main as m
+    limite = _borne(limite, 1, 200)
+    if zone_code:
+        lignes = m.rows("SELECT famille, n_lieux, lieux_attendus, lieux_manquants, potentiel, niveau, couverture, lieux_pour_1000, reference_pour_1000 "
+                        "FROM v_potentiel_activite WHERE zone_code = :z ORDER BY (couverture = 'PARTIELLE'), potentiel DESC, lieux_manquants DESC LIMIT " + str(limite), z=zone_code)
+    elif famille:
+        lignes = m.rows("SELECT zone_code, sous_prefecture, population, n_lieux, lieux_attendus, lieux_manquants, potentiel, niveau, couverture "
+                        "FROM v_potentiel_activite WHERE famille = :f ORDER BY (couverture = 'PARTIELLE'), potentiel DESC, lieux_manquants DESC LIMIT " + str(limite), f=famille)
+    else:
+        raise HTTPException(status_code=422, detail="Préciser zone_code ou famille.")
+    return {"zone_code": zone_code or None, "famille": famille or None, "resultats": lignes, "synthetique": True, "note": _NOTE_IMPL}
+
+
+def implantation_familles():
+    from . import main as m
+    return m.rows("SELECT DISTINCT famille FROM v_potentiel_activite ORDER BY 1")
+
+
+ROUTES = [("/api/ipet", ipet), ("/api/ipet/departements", ipet_departements), ("/api/metiers", metiers), ("/api/metiers/zones", metiers_zones),
+          ("/api/implantation", implantation), ("/api/implantation/familles", implantation_familles)]
