@@ -13,6 +13,8 @@ const PAGES = [
   ["eco", "billets", "Économie locale", section("eco")],
   ["coll", "mairie", "Collectivité", section("coll")],
   ["terr", "carte", "Territoires & villages", section("terr")],
+  ["ipet", "courbe", "Potentiel territorial (IPET)", section("ipet")],
+  ["zones", "carte", "Zones de 2 km", section("zones")],
   ["scen", "metro", "Scénario métro", section("scen")],
   ["maxit", "telephone", "Restitution Max it", section("maxit")],
   ["valid", "courbe", "Validation des indicateurs", section("valid")],
@@ -32,7 +34,7 @@ export default function App() {
   return (
     <div className="layout">
       <aside className="side">
-        <div className="brand"><img className="logo" src={LOGO} alt="Orange" /><div><b>Flux Vision</b><span>Intelligence territoriale</span></div></div>
+        <div className="brand"><img className="logo" src={LOGO} alt="Orange" /><div><b>Atlas</b><span>Intelligence territoriale</span></div></div>
         {PAGES.map(([k, ic, l]) => (
           <a key={k} href={"#" + k} className={"nav " + (cur[0] === k ? "on" : "")}><Icon nom={ic} />{l}</a>
         ))}

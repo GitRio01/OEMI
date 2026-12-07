@@ -25,7 +25,7 @@ from . import db
 
 ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / "frontend" / "dist"
-app = FastAPI(title="OEMI — Flux Vision adapté", version="1.0")
+app = FastAPI(title="OEMI — Atlas", version="1.0")
 app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"], allow_methods=["GET"], allow_headers=["*"])
 
 
@@ -264,6 +264,13 @@ def flux_metrics():
 from .economie import ROUTES as _ROUTES_ECONOMIE  # noqa: E402
 
 for _chemin, _f in _ROUTES_ECONOMIE:
+    app.add_api_route(_chemin, _f, methods=["GET"])
+
+
+# ---------------------------------------------------------------- IPET et fréquentation par carreau
+from .zones import ROUTES as _ROUTES_ZONES  # noqa: E402
+
+for _chemin, _f in _ROUTES_ZONES:
     app.add_api_route(_chemin, _f, methods=["GET"])
 
 

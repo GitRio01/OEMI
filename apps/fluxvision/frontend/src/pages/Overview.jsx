@@ -6,7 +6,7 @@ export default function Overview() {
   const o = useApi("/api/overview"), h = useApi("/api/health"), fm = useApi("/api/flux/metrics");
   return (
     <>
-      <div className="page-h"><h1>Flux Vision adapté</h1><p className="muted">Fréquentation redressée du multi-SIM, prévision à 14 jours et indice d'activité économique (Abidjan).</p></div>
+      <div className="page-h"><h1>Atlas</h1><p className="muted">Fréquentation redressée du multi-SIM, prévision à 14 jours et indice d'activité économique (Abidjan).</p></div>
       <State s={o}>{o.data && (
         <div className="grid g4" style={{ marginBottom: 14 }}>
           <Kpi label="Estimations de flux" value={fmt(o.data.flux?.n)} hint="mesures par zone et par jour" tone="ok" />

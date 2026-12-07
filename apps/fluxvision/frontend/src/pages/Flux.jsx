@@ -4,6 +4,7 @@ import { useApi, qs, fmt, fcfa, pct, day } from "../api.js";
 import { Card, Kpi, State, Select, Table, Synth, Slider, Chip, toCsv, Icon } from "../ui.jsx";
 import Map from "../Map.jsx";
 import MaxIt from "./MaxIt.jsx";
+import Potentiel from "./Potentiel.jsx";
 import { EcoLocale, Collectivite, Validation } from "./Domaine4.jsx";
 
 const ORANGE = "#FF7900", BLUE = "#1a7fb5", GREEN = "#32c832", PURPLE = "#7A5CB8", GREY = "#9AA0AA";
@@ -17,6 +18,7 @@ export default function Flux({ onglet = "freq" }) {
     <>
       {onglet === "freq" && <Freq dates={dates.data} />}
       {onglet === "terr" && <Terr dates={dates.data} />}
+      {(onglet === "ipet" || onglet === "zones") && <Potentiel onglet={onglet} />}
       {onglet === "redr" && <Redr />}
       {onglet === "prev" && <Prev />}
       {onglet === "eco" && <EcoLocale dates={dates.data} iae={<Eco />} />}
@@ -271,7 +273,7 @@ function Terr({ dates }) {
       tip: (d) => d.type_lieu === "commune" ? `<b>${d.nom}</b> (commune d'Abidjan)<br>` + (d.masque ? "Valeur masquée (< 50 personnes)" : `Fréquentation : ${fmt(d.presence)} personnes`)
         : `<b>${d.nom}</b> (${TLAB[d.type_lieu]})<br>${d.sous_prefecture}<br>` + (d.couvert
         ? `Hexagone le plus proche : ${d.commune} (${d.dist_km} km)<br>` + (d.masque ? "Valeur masquée (< 50 personnes)" : `Fréquentation : ${fmt(d.presence)} personnes`)
-        : `Hors couverture FluxVision (${d.dist_km} km)`) },
+        : `Hors couverture Atlas (${d.dist_km} km)`) },
   ], [j.data, loc]);
   const sps = t.data?.sous_prefectures || [];
   const resume = t.data?.resume || [];
@@ -288,17 +290,17 @@ function Terr({ dates }) {
       </div>
       <State s={t}>{t.data && (!sps.length ? (
         <Card title="Communes d'Abidjan, villes et villages">
-          <div className="state">Aucune commune ni localité dans la zone couverte par FluxVision. Si la table n'est pas chargée : <code>python src/load_localites.py</code></div>
+          <div className="state">Aucune commune ni localité dans la zone couverte par Atlas. Si la table n'est pas chargée : <code>python src/load_localites.py</code></div>
         </Card>
       ) : (
         <>
           {cur && <div className="grid g4" style={{ marginBottom: 12 }}>
-            <Kpi label="Localités" value={fmt(cur.n_localites)} hint={`${fmt(cur.n_couvertes)} couvertes par FluxVision`} />
+            <Kpi label="Localités" value={fmt(cur.n_localites)} hint={`${fmt(cur.n_couvertes)} couvertes par Atlas`} />
             <Kpi label="Fréquentation redressée" value={fmt(cur.presence)} hint={`${fmt(cur.n_hexagones)} hexagone(s) touché(s)`} />
             <Kpi label="Résidents présents" value={fmt(cur.residents)} />
             <Kpi label="Navetteurs · visiteurs" value={`${fmt(cur.navetteurs)} · ${fmt(cur.visiteurs)}`} />
           </div>}
-          <Card title="Carte : fréquentation FluxVision et localités OSM" sub="Les hexagones donnent la présence estimée ; chaque localité est rattachée à l'hexagone le plus proche dans le rayon choisi. Les localités plus éloignées sont hors couverture (points plus petits).">
+          <Card title="Carte : fréquentation Atlas et localités OSM" sub="Les hexagones donnent la présence estimée ; chaque localité est rattachée à l'hexagone le plus proche dans le rayon choisi. Les localités plus éloignées sont hors couverture (points plus petits).">
             <div className="grid g-map">
               <div><Map layers={layers} height={480} />
                 <div className="legend">{Object.entries(TLAB).map(([k, l]) => <span key={k}><i style={{ background: TCOL[k] }} />{l}</span>)}</div></div>
